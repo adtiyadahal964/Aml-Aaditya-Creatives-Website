@@ -4,7 +4,7 @@ import { join, normalize, extname } from 'node:path';
 
 const root = join(process.cwd(), 'dist');
 const port = Number.parseInt(process.env.AADITYA_PREVIEW_PORT || '4173', 10);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
   const safePath = normalize(decodeURIComponent(pathname)).replace(/^([/\\]|\.\.(?:[/\\]|$))+/, '');

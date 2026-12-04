@@ -2,6 +2,7 @@ import { studioHomepage } from './studio-home.mjs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 
 const out = new URL('./dist/', import.meta.url);
+const siteOrigin = 'https://www.aadityadahal1.com.np';
 await mkdir(out, { recursive: true });
 
 const nav = [
@@ -400,14 +401,14 @@ const facebookAdsStructuredData = JSON.stringify({
   image:`https://aadityadahal1.com.np${facebookAdsArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
-  mainEntityOfPage:`https://aadityadahal1.com.np/blog/${facebookAdsArticle.slug}/`
+  mainEntityOfPage:`${siteOrigin}/blog/${facebookAdsArticle.slug}/`
 }).replaceAll('<','\\u003c');
 
 const facebookAdsArticlePage = page({
   title:`${facebookAdsArticle.title} | Aaditya Creatives`,
   description:facebookAdsArticle.description,
   active:'/blog/',
-  canonical:`https://aadityadahal1.com.np/blog/${facebookAdsArticle.slug}/`,
+  canonical:`${siteOrigin}/blog/${facebookAdsArticle.slug}/`,
   ogImage:`https://aadityadahal1.com.np${facebookAdsArticle.image}`,
   ogType:'article',
   headExtra:`<meta name="keywords" content="Facebook Ads, Meta Ads, paid advertising, ad performance, lead generation, campaign audit"><script type="application/ld+json">${facebookAdsStructuredData}</script>`,
@@ -534,14 +535,14 @@ const aiMarketingStructuredData = JSON.stringify({
   image:`https://aadityadahal1.com.np${aiMarketingArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
-  mainEntityOfPage:`https://aadityadahal1.com.np/blog/${aiMarketingArticle.slug}/`
+  mainEntityOfPage:`${siteOrigin}/blog/${aiMarketingArticle.slug}/`
 }).replaceAll('<','\\u003c');
 
 const aiMarketingArticlePage = page({
   title:`${aiMarketingArticle.title} | Aaditya Creatives`,
   description:aiMarketingArticle.description,
   active:'/blog/',
-  canonical:`https://aadityadahal1.com.np/blog/${aiMarketingArticle.slug}/`,
+  canonical:`${siteOrigin}/blog/${aiMarketingArticle.slug}/`,
   ogImage:`https://aadityadahal1.com.np${aiMarketingArticle.image}`,
   ogType:'article',
   headExtra:`<meta name="keywords" content="AI in digital marketing for small businesses, AI marketing tools, social media planning, content creation, customer research"><script type="application/ld+json">${aiMarketingStructuredData}</script>`,
@@ -633,14 +634,14 @@ const strategyStructuredData = JSON.stringify({
   image:`https://aadityadahal1.com.np${strategyArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
-  mainEntityOfPage:`https://aadityadahal1.com.np/blog/${strategyArticle.slug}/`
+  mainEntityOfPage:`${siteOrigin}/blog/${strategyArticle.slug}/`
 }).replaceAll('<','\\u003c');
 
 const strategyArticlePage = page({
   title:`${strategyArticle.title} | Aaditya Creatives`,
   description:strategyArticle.description,
   active:'/blog/',
-  canonical:`https://aadityadahal1.com.np/blog/${strategyArticle.slug}/`,
+  canonical:`${siteOrigin}/blog/${strategyArticle.slug}/`,
   ogImage:`https://aadityadahal1.com.np${strategyArticle.image}`,
   ogType:'article',
   headExtra:`<meta name="keywords" content="digital marketing strategy for small businesses, marketing plan, target audience, digital marketing channels, marketing budget, marketing goals"><script type="application/ld+json">${strategyStructuredData}</script>`,
@@ -803,8 +804,23 @@ const hydratedRoutes = routes.map(([route, html]) => {
       hydratedHtml = hydratedHtml.replace(/(<span data-current-reading-time>)[^<]*(<\/span>)/g, `$1${minutes} min read$2`);
     }
   });
+  if (!/<link\s+rel="canonical"/i.test(hydratedHtml)) {
+    const canonical = `${siteOrigin}/${route ? `${route}/` : ''}`;
+    hydratedHtml = hydratedHtml.replace('</head>', `<link rel="canonical" href="${canonical}"></head>`);
+  }
   return [route, hydratedHtml];
 });
+const sitemapExcludedRoutes = new Set(['thank-you', 'privacy', 'terms']);
+const hasNoindex = html => [...html.matchAll(/<meta\b[^>]*>/gi)].some(([tag]) => /\bname=["']robots["']/i.test(tag) && /\bnoindex\b/i.test(tag));
+const sitemapUrls = [...new Set(hydratedRoutes
+  .filter(([route, html]) => {
+    if (sitemapExcludedRoutes.has(route) || hasNoindex(html)) return false;
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
+    return canonical === `${siteOrigin}/${route ? `${route}/` : ''}`;
+  })
+  .map(([route]) => `${siteOrigin}/${route ? `${route}/` : ''}`))];
+const escapeXml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(url => `  <url><loc>${escapeXml(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
 await Promise.all([
   rm(new URL('ne/', out), {recursive:true, force:true}),
   rm(new URL('services/google-ads/', out), {recursive:true, force:true}),
@@ -816,6 +832,7 @@ await Promise.all([
   rm(new URL('projects/', out), {recursive:true, force:true})
 ]);
 await Promise.all(hydratedRoutes.map(([route, html]) => writeRoute(route, html)));
+await writeFile(new URL('sitemap.xml', out), sitemap);
 await writeFile(new URL('_redirects', out), [
   '/ne/* /:splat 301',
   '/services/google-ads/* /services/ 301',
