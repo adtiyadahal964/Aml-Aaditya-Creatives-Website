@@ -2287,3 +2287,15 @@ html[lang="ne"] :is(body,button,input,textarea,select,h1,h2,h3,h4,h5,h6,em){font
 
 /* Shared editorial labels: readable on small screens without changing body copy. */
 :is(.eyebrow,.mini-label,.service-index,.aside-label,.process-card-number,.article-card-meta,.article-toc summary,.article-toc strong,.consultation-form .form-divider,.refined-footer h2){font-size:clamp(.875rem,.82rem + .24vw,1rem)!important;line-height:1.45}
+
+/* Optional GA4 consent controls use the existing surface and brand tokens. */
+.refined-footer .footer-analytics-settings{border:0;padding:0;background:transparent;color:var(--secondary);font:inherit;text-decoration:underline;text-underline-offset:.2em}
+.refined-footer .footer-analytics-settings:is(:hover,:focus-visible){color:var(--brand)}
+.analytics-consent{position:fixed;z-index:1000;inset:auto 1rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:860px;margin:auto;padding:1rem 1.2rem;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 12px 42px rgba(0,0,0,.22)}
+.analytics-consent p{margin:0;max-width:48ch;font-size:.9rem;line-height:1.5}
+.analytics-consent a{text-decoration:underline;text-underline-offset:.2em}
+.analytics-consent>div{display:flex;gap:.55rem;flex-wrap:wrap}
+.analytics-consent button{min-height:42px;padding:.55rem .9rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:.85rem;font-weight:700;white-space:nowrap}
+.analytics-consent [data-analytics-accept]{border-color:var(--brand);background:var(--brand);color:var(--bg)}
+.analytics-consent :is(a,button):focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+@media(max-width:600px){.analytics-consent{align-items:stretch;flex-direction:column}.analytics-consent>div{width:100%}.analytics-consent button{flex:1}}
