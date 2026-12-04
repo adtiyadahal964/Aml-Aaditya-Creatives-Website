@@ -653,22 +653,13 @@ document.querySelectorAll('[data-submit-form]').forEach((form) => {
         error.providerMessage = typeof payload.message === 'string' ? payload.message : '';
         throw error;
       }
-      if (isConsultation) {
-        try { sessionStorage.setItem('aaditya-consultation-name', form.elements.full_name.value.trim()); } catch {}
-        location.assign('/thank-you/?type=consultation');
-        return;
-      }
-      if (formContent) formContent.hidden = true;
-      if (successMessage) successMessage.textContent = isConsultation
-        ? 'Thank you! Your consultation request has been received. I’ll review your information and contact you soon.'
-        : 'Thank you! Your message has been received. I’ll contact you soon.';
-      if (successSection) {
-        successSection.hidden = false;
-        successSection.focus();
-      }
-      if (formStatus) formStatus.replaceChildren();
-      delete form.dataset.submissionFailed;
-      resetSubmission();
+      const submissionType = isConsultation ? 'consultation' : 'contact';
+      try {
+        sessionStorage.setItem('aaditya-submission-name', form.elements.full_name.value.trim());
+        sessionStorage.setItem('aaditya-submission-type', submissionType);
+      } catch {}
+      location.assign(`/thank-you/?type=${submissionType}`);
+      return;
     } catch (error) {
       const serviceUnavailable = error?.name === 'AbortError' || error?.status === 429 || error?.status >= 500;
       const configurationMissing = error?.code === 'configuration_error';
@@ -701,20 +692,35 @@ document.querySelectorAll('[data-submit-form]').forEach((form) => {
 
 const thankYouHeading = document.querySelector('[data-thank-you-heading]');
 const thankYouMessage = document.querySelector('[data-thank-you-message]');
-if (thankYouHeading && new URLSearchParams(location.search).get('type') === 'consultation') {
+if (thankYouHeading) {
+  const submissionType = new URLSearchParams(location.search).get('type') === 'contact' ? 'contact' : 'consultation';
   let visitorName = '';
   try {
-    visitorName = sessionStorage.getItem('aaditya-consultation-name')?.trim() || '';
-    sessionStorage.removeItem('aaditya-consultation-name');
+    const storedType = sessionStorage.getItem('aaditya-submission-type');
+    if (!storedType || storedType === submissionType) {
+      visitorName = sessionStorage.getItem('aaditya-submission-name')?.trim() || '';
+    }
+    sessionStorage.removeItem('aaditya-submission-name');
+    sessionStorage.removeItem('aaditya-submission-type');
   } catch {}
+  const confirmation = submissionType === 'contact'
+    ? 'Your message has been received successfully.'
+    : 'Your consultation request has been received successfully.';
   if (visitorName) {
     thankYouHeading.replaceChildren(
       document.createTextNode(`Thank you, ${visitorName}! `),
-      Object.assign(document.createElement('em'), { textContent: 'Your consultation request has been received successfully.' })
+      Object.assign(document.createElement('em'), { textContent: confirmation })
+    );
+  } else {
+    thankYouHeading.replaceChildren(
+      document.createTextNode('Thank you! '),
+      Object.assign(document.createElement('em'), { textContent: confirmation })
     );
   }
   if (thankYouMessage) {
-    thankYouMessage.textContent = 'I’ll review the business information you shared and contact you using the details provided to discuss your goals and a customized digital marketing direction.';
+    thankYouMessage.textContent = submissionType === 'contact'
+      ? 'I’ll review your message and contact you using the email address you provided.'
+      : 'I’ll review the business information you shared and contact you using the details provided to discuss your goals and a customized digital marketing direction.';
   }
 }
 
@@ -766,13 +772,95 @@ if (revealCards.length) {
   }
 }
 
+const blogFilterButtons = [...document.querySelectorAll('[data-blog-filter]')];
+if (blogFilterButtons.length) {
+  const articleCards = [...document.querySelectorAll('[data-blog-article]')];
+  const emptyState = document.querySelector('[data-blog-empty]');
+  const filterStatus = document.querySelector('[data-blog-filter-status]');
+  blogFilterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.blogFilter;
+      let visibleCount = 0;
+      blogFilterButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle('is-active', selected);
+        item.setAttribute('aria-pressed', String(selected));
+      });
+      articleCards.forEach((card) => {
+        const visible = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      if (emptyState) emptyState.hidden = visibleCount !== 0;
+      if (filterStatus) filterStatus.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'article' : 'articles'}.`;
+    });
+  });
+}
+
+const articleRoot = document.querySelector('[data-article-root]');
+const articleContent = document.querySelector('[data-article-content]');
 const readingProgress = document.querySelector('[data-reading-progress] span');
-if (readingProgress) {
+if (articleRoot && articleContent) {
+  const words = (articleContent.textContent.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length;
+  const readingMinutes = Math.max(1, Math.ceil(words / 220));
+  document.querySelectorAll('[data-current-reading-time]').forEach((item) => {
+    item.textContent = `${readingMinutes} min read`;
+  });
+
+  const tocList = document.querySelector('[data-article-toc]');
+  const headings = [...articleContent.querySelectorAll('h2')].filter((heading) => !heading.closest('.article-cta, .article-sources'));
+  const slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
+  const usedIds = new Set();
+  headings.forEach((heading, index) => {
+    let id = heading.id || slugify(heading.textContent) || `section-${index + 1}`;
+    const baseId = id;
+    let suffix = 2;
+    while (usedIds.has(id)) id = `${baseId}-${suffix++}`;
+    heading.id = id;
+    usedIds.add(id);
+    if (tocList) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = `#${id}`;
+      link.textContent = heading.textContent;
+      item.append(link);
+      tocList.append(item);
+    }
+  });
+
+  const tocLinks = [...document.querySelectorAll('[data-article-toc] a')];
+  if ('IntersectionObserver' in window && headings.length) {
+    const activeObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (!visible) return;
+      tocLinks.forEach((link) => {
+        const active = link.getAttribute('href') === `#${visible.target.id}`;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+    headings.forEach((heading) => activeObserver.observe(heading));
+  }
+
+  const tocDisclosure = document.querySelector('[data-article-toc-disclosure]');
+  if (tocDisclosure) {
+    const mobileToc = window.matchMedia('(max-width: 900px)');
+    const setTocState = () => { tocDisclosure.open = !mobileToc.matches; };
+    setTocState();
+    mobileToc.addEventListener?.('change', setTocState);
+  }
+
   let progressFrame = 0;
   const updateReadingProgress = () => {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-    readingProgress.style.transform = `scaleX(${progress})`;
+    const articleTop = articleContent.getBoundingClientRect().top + window.scrollY;
+    const readableDistance = Math.max(1, articleContent.offsetHeight - window.innerHeight * 0.35);
+    const progress = Math.min(1, Math.max(0, (window.scrollY - articleTop + window.innerHeight * 0.2) / readableDistance));
+    if (readingProgress) readingProgress.style.transform = `scaleX(${progress})`;
+    const percent = document.querySelector('[data-reading-percent]');
+    if (percent) percent.textContent = `${Math.round(progress * 100)}% read`;
+    const backToTop = document.querySelector('[data-back-to-top]');
+    if (backToTop) backToTop.classList.toggle('is-visible', progress > 0.16);
     progressFrame = 0;
   };
   const requestProgressUpdate = () => {
@@ -781,6 +869,10 @@ if (readingProgress) {
   updateReadingProgress();
   window.addEventListener('scroll', requestProgressUpdate, { passive: true });
   window.addEventListener('resize', requestProgressUpdate);
+
+  document.querySelector('[data-back-to-top]')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 }
 
 document.querySelectorAll('.service-accordion-trigger').forEach((trigger) => {

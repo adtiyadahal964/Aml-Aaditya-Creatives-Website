@@ -1,3 +1,4 @@
+import { studioHomepage } from './studio-home.mjs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 
 const out = new URL('./dist/', import.meta.url);
@@ -109,9 +110,10 @@ const serviceDetailExtras = {
 const serviceNavigation = servicesData.map(service => [service.name, `/services/${service.slug}/`]);
 const footerServices = servicesData.map(service => [service.name, `/services/${service.slug}/`]);
 const socialLinks = [
-  {name:'LinkedIn',url:'https://www.linkedin.com/in/aaditya-dahal',label:'Visit Aaditya on LinkedIn',icon:'linkedin'},
+  {name:'LinkedIn',url:'https://www.linkedin.com/in/aadityadahal/',label:'Visit Aaditya on LinkedIn',icon:'linkedin'},
   {name:'Facebook',url:'https://www.facebook.com/aditya.dahal.984',label:'Visit Aaditya on Facebook',icon:'facebook'},
-  {name:'Instagram',url:'https://www.instagram.com/adityadahal0330/',label:'Visit Aaditya on Instagram',icon:'instagram'},
+  {name:'Instagram',url:'https://www.instagram.com/aaditya_creatives1/',label:'Visit Aaditya on Instagram',icon:'instagram'},
+  {name:'YouTube',url:'https://www.youtube.com/@Aditya16362',label:'Visit Aaditya on YouTube',icon:'youtube'},
   {name:'WhatsApp',url:'https://wa.me/9779846701009',label:'Contact Aaditya on WhatsApp',icon:'whatsapp'}
 ];
 
@@ -125,12 +127,14 @@ function icon(name) {
     window:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
     search:'<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M15 9l2-2 2 2 3-3M22 6v4h-4"/>',
     users:'<path d="M4 4h16l-6 7v6l-4 3v-9L4 4Z"/><path d="M8 7h8"/>',
-    linkedin:'<path d="M6 9v10M6 5.5v.01M10 19v-6a4 4 0 0 1 8 0v6M10 10v9"/>',
-    facebook:'<path d="M14 8h4V3h-4a5 5 0 0 0-5 5v3H6v5h3v5h5v-5h4l1-5h-5V8a1 1 0 0 1 1-1"/>',
-    instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
-    whatsapp:'<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.4 2.7 1.8 4.2 4.8 5l1-1.2 2 .9c-.3 1.5-1.4 2.3-2.8 2.2-3.7-.3-6.5-3-7-6.6-.2-1.3.6-2.4 2-2.8l1 2-1 1Z"/>'
+    linkedin:'<path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/>',
+    facebook:'<path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/>',
+    instagram:'<path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"/>',
+    whatsapp:'<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8 12.27C8.14 12.44 9.76 14.94 12.25 16C12.84 16.27 13.3 16.42 13.66 16.53C14.25 16.72 14.79 16.69 15.22 16.63C15.7 16.56 16.68 16.03 16.89 15.45C17.1 14.87 17.1 14.38 17.04 14.27C16.97 14.17 16.81 14.11 16.56 14C16.31 13.86 15.09 13.26 14.87 13.18C14.64 13.1 14.5 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 13 14.34C12.74 14.21 11.94 13.95 11 13.11C10.26 12.45 9.77 11.64 9.62 11.39C9.5 11.15 9.61 11 9.73 10.89C9.84 10.78 10 10.6 10.1 10.45C10.23 10.31 10.27 10.2 10.35 10.04C10.43 9.87 10.39 9.73 10.33 9.61C10.27 9.5 9.77 8.26 9.56 7.77C9.36 7.29 9.16 7.35 9 7.34C8.86 7.34 8.7 7.33 8.53 7.33Z"/>',
+    youtube:'<path d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"/>'
   };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.spark}</svg>`;
+  const isSocialBrand = ['linkedin','facebook','instagram','youtube','whatsapp'].includes(name);
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${isSocialBrand ? 'currentColor' : 'none'}"${isSocialBrand ? '' : ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}>${icons[name] || icons.spark}</svg>`;
 }
 
 function socialGroup(className='social-icons') {
@@ -146,7 +150,19 @@ function header(active) {
 }
 
 function footer() {
-  return `<footer class="site-footer"><div class="shell footer-top"><div class="footer-intro"><a class="brand footer-brand" href="/" aria-label="Aaditya Creatives home"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo"></a><p><strong>AI • Digital Marketing • Growth</strong><br>Helping small and medium businesses use AI and digital marketing to build better marketing systems and create opportunities for growth.</p><a class="footer-consultation" href="/consultation/">Book a Free Consultation</a></div><div class="footer-links"><div class="footer-column"><h2>Navigate</h2><ul><li><a href="/">Home</a></li><li><a href="/about/">About Me</a></li><li><a href="/services/">Services</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact/">Contact</a></li></ul></div><div class="footer-column"><h2>Services</h2><ul>${footerServices.map(([name,url])=>`<li><a href="${url}">${name}</a></li>`).join('')}</ul></div><div class="footer-column footer-social"><h2>Connect/Follow</h2>${socialGroup()}</div></div></div><div class="shell footer-bottom"><span>© ${new Date().getFullYear()} Aaditya Creatives. All rights reserved.</span><div><a href="/privacy/">Privacy placeholder</a><a href="/terms/">Terms placeholder</a></div></div></footer>`;
+  return `<footer class="site-footer refined-footer">
+    <div class="shell">
+      <nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">About Me</a><a href="/services/">Services</a><a href="/blog/">Blog</a><a href="/contact/">Contact</a></nav>
+      <div class="footer-main">
+        <div class="footer-identity"><img class="footer-portrait" src="/images/studio/footer-portrait.png" alt="Portrait of Aaditya Dahal" width="1024" height="1024" loading="lazy"><div><a class="brand footer-brand" href="/" aria-label="Aaditya Creatives home"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo"></a><p class="footer-role">AI &amp; Digital Marketing</p><p>Helping businesses explore practical opportunities for digital growth through AI and digital marketing.</p><a class="footer-consultation" href="/consultation/">Book a Free Consultation</a></div></div>
+        <div class="footer-contact"><h2>Get in touch</h2><a href="mailto:adtiyadahal964@gmail.com">adtiyadahal964@gmail.com</a><a href="tel:+9779846701009">+977 9846701009</a></div>
+        <div class="footer-social"><h2>Connect</h2>${socialGroup()}</div>
+      </div>
+      <nav class="footer-service-nav" aria-label="Service pages">${footerServices.map(([name,url])=>`<a href="${url}">${name}</a>`).join('')}</nav>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Aaditya Creatives. All rights reserved.</span><div><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div></div>
+      <a class="footer-whatsapp" href="https://wa.me/9779846701009" target="_blank" rel="noopener noreferrer" aria-label="Contact Aaditya on WhatsApp">${icon('whatsapp')}<span>WhatsApp</span></a>
+    </div>
+  </footer>`;
 }
 
 function cta(text='Ready to Build a Clearer Marketing Plan?', detail='Book a free consultation to discuss your business, marketing challenges, and growth opportunities. You’ll receive a customized Digital Marketing Plan with practical actions you can start implementing immediately.', button='Book a Free Consultation', note='Free • No obligation • Tailored to your business') {
@@ -158,19 +174,19 @@ function page({title,description,active='/',body,canonical='',ogImage='',ogType=
   const canonicalMarkup = canonical ? `<link rel="canonical" href="${canonical}">` : '';
   const imageMarkup = ogImage ? `<meta property="og:image" content="${ogImage}"><meta name="twitter:card" content="summary_large_image">` : '';
   const readingProgress = bodyClassExtra.includes('page-blog-article') ? '<div class="article-reading-progress" data-reading-progress aria-hidden="true"><span></span></div>' : '';
-  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101211"><meta name="description" content="${description}"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}">${imageMarkup}${canonicalMarkup}${headExtra}<title>${title}</title><script>try{const savedTheme=localStorage.getItem('aaditya-theme-v2');const theme=savedTheme==='dark'||savedTheme==='light'?savedTheme:savedTheme==='mixed'?'light':'dark';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101211':'#F7F9FC'}catch{document.documentElement.dataset.theme='dark'}</script><link rel="icon" type="image/png" href="/aaditya-logo.png"><link rel="stylesheet" href="/style.css?v=20261028-blog-article1"><script src="/site.js" defer></script></head><body class="${bodyClass}${bodyClassExtra ? ` ${bodyClassExtra}` : ''}">${header(active)}${readingProgress}<main id="main">${body}</main>${footer()}</body></html>`
+  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101211"><meta name="description" content="${description}"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}">${imageMarkup}${canonicalMarkup}${headExtra}<title>${title}</title><script>try{const savedTheme=localStorage.getItem('aaditya-theme-v2');const theme=savedTheme==='dark'||savedTheme==='light'?savedTheme:savedTheme==='mixed'?'light':'dark';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101211':'#F7F9FC'}catch{document.documentElement.dataset.theme='dark'}</script><link rel="icon" type="image/png" href="/aaditya-logo.png"><link rel="stylesheet" href="/style.css?v=20261204-labels"><link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities"><script src="/site.js?v=20261201-fixed-portrait-preview" defer></script></head><body class="${bodyClass}${bodyClassExtra ? ` ${bodyClassExtra}` : ''}">${header(active)}${readingProgress}<main id="main">${body}</main>${footer()}</body></html>`
     .replace(/class="([^"]*)" href="\/consultation\/"/g, 'class="$1 consultation-action" href="/consultation/"')
     .replaceAll('href="/consultation/"', 'href="/consultation/" data-conversion="consultation-intent"')
     .replaceAll('class="button button-primary" href="#booking"', 'class="button button-primary consultation-action" href="#booking"')
     .replace(/(<(?:a|button)\b[^>]*class="[^"]*consultation-action[^"]*"[^>]*>)([^<]+)(<\/(?:a|button)>)/g, '$1<span class="consultation-action-label">$2</span>$3')
     .replace(/(<(?:a|button)\b[^>]*class="[^"]*\bbutton\b[^"]*"[^>]*>)([^<]+)(<\/(?:a|button)>)/g, '$1<span class="button-label">$2</span>$3')
-    .replaceAll('/style.css?v=20261028-blog-article1', '/style.css?v=20261030-service-visuals1');
+    .replaceAll('/style.css?v=20261028-blog-article1', '/style.css?v=20261204-footer2');
 }
 
 const serviceMedia = {
   'ai-powered-digital-marketing':{src:'ai-marketing-new.jpg',width:612,height:383,alt:'Digital marketing tools and analytics visualized above a laptop workspace.',fit:'cover',position:'center'},
   'paid-advertising':{src:'paid-advertising-new.jpg',width:612,height:408,alt:'Marketing professionals reviewing paid advertising performance on a laptop.',fit:'cover',position:'center'},
-  'content-marketing':{base:'content-marketing',width:1024,height:1536,widths:[480,800,1024],alt:'Marketing team collaborating on content strategy and planning.',fit:'contain',position:'center'},
+  'content-marketing':{src:'content-marketing-pexels.jpg',width:1600,height:1067,alt:'A social media marketing plan beside a notebook and creative tools.',fit:'cover',position:'center 58%'},
   'email-marketing-and-lead-generation':{src:'email-lead-generation-new.jpg',width:612,height:408,alt:'A professional managing email messages and lead communication from a phone and laptop.',fit:'cover',position:'center'},
   'websites-landing-pages':{src:'websites-landing-pages-new.jpg',width:612,height:362,alt:'Website and user-interface design elements displayed above a laptop.',fit:'cover',position:'center'},
   'seo':{src:'seo-new.jpg',width:612,height:375,alt:'SEO growth chart and search visibility concept displayed above a tablet.',fit:'cover',position:'center'}
@@ -207,7 +223,12 @@ function serviceOverviewCard(service, extraClass='') {
 }
 
 function serviceCards() {
-  return servicesData.map(service=>serviceOverviewCard(service)).join('');
+  return servicesData.map((service,index)=>{
+    const bullets = serviceCardBullets[service.slug];
+    const image = mediaFrame(serviceMedia[service.slug],{className:'service-art-image',eager:index===0});
+    const copy = `<div class="service-editorial-copy"><span class="service-index">${service.n} / 06 &nbsp; ${service.tag}</span><h3>${service.name}</h3><p>${service.short}</p><ul>${bullets.map(item=>`<li>${item}</li>`).join('')}</ul><a class="button button-primary" href="/services/${service.slug}/">Explore this service</a></div>`;
+    return `<article id="${service.id}" class="service-feature service-feature--${service.slug}" data-reveal-card><div class="service-art">${image}</div>${copy}</article>`;
+  }).join('');
 }
 
 function homeServiceAccordion(service) {
@@ -229,41 +250,35 @@ function otherServiceCards(selectedSlug) {
   return servicesData.filter(service=>service.slug !== selectedSlug).map(service=>serviceOverviewCard(service, 'explore-service-card')).join('');
 }
 
-function heroSupportStrip() {
-  const highlights = [
-    ['spark','AI-Powered Digital Marketing','Plan smarter with practical AI support.','/services/ai-powered-digital-marketing/'],
-    ['target','Paid Advertising','Reach relevant audiences with focused campaigns.','/services/paid-advertising/'],
-    ['window','Websites & Landing Pages','Guide visitors toward one clear next step.','/services/websites-landing-pages/']
-  ];
-  return `<section class="hero-support" aria-label="Featured services"><div class="shell hero-support-grid">${highlights.map(([iconName,title,copy,url])=>`<a class="hero-support-item" href="${url}"><span class="hero-support-icon" aria-hidden="true">${icon(iconName)}</span><span><strong>${title}</strong><small>${copy}</small></span><span class="hero-support-arrow" aria-hidden="true">↗</span></a>`).join('')}</div></section>`;
-}
-
 const home = page({
-  title:'AI & Digital Marketing for Business Growth | Aaditya Creatives',
-  description:'I help small and medium-sized businesses use AI and digital marketing to improve their online presence, attract potential customers, and build a clearer path for growth.',
-  body:`<section class="hero"><div class="shell hero-grid"><div class="hero-copy"><span class="eyebrow"><span class="eyebrow-line"></span> AI-POWERED DIGITAL MARKETING</span><h1>Smarter Marketing.<br><em>Clearer Paths to Growth.</em></h1><p class="hero-lead">Practical digital marketing and AI-powered solutions for growing businesses.</p><div class="hero-actions"><a class="button button-primary" href="/consultation/">Book a Free Consultation</a><a class="button button-secondary" href="/services/">Explore My Services</a></div></div><figure class="hero-photo hero-photo-themed" role="img" aria-label="Aaditya seated at his workspace beside the message Let’s Build Something Great Together"></figure></div></section>
-  ${heroSupportStrip()}
-  <section class="section intro-section"><div class="shell intro-grid"><div><span class="eyebrow">COMMON CHALLENGES</span><h2 class="display-title">Is your marketing taking time without producing <em>enough results?</em></h2><p class="section-lead">Without a clear plan, marketing can become confusing, expensive, and difficult to manage.</p></div><ul class="challenge-list"><li>Not receiving enough leads or enquiries</li><li>Spending money without knowing what is working</li><li>Posting content without a clear strategy</li><li>Unsure which marketing channels to use</li><li>Interested in AI but unsure how to apply it</li><li>Managing marketing without an internal marketing team</li></ul></div></section>
-  <section class="section tint-section homepage-process"><div class="shell"><div class="section-head"><div><span class="eyebrow">A CLEARER WAY FORWARD</span><h2 class="display-title">AI-powered digital marketing can help you <em>move forward.</em></h2></div><p class="section-head-note">AI supports the work. Your business goals shape the plan.</p></div><p class="solution-copy">AI-powered digital marketing can help you understand your audience, improve your content, choose better marketing channels, and work more efficiently. I start by understanding your business and then identify practical marketing actions based on your goals.</p><div class="solution-steps homepage-process-cards"><article><div class="process-card-top"><span class="process-card-icon">${icon('users')}</span><span class="process-card-number">01</span></div><h3>Understand Your Business</h3><p>Learn about your goals, audience, current marketing, and the challenges affecting growth.</p></article><article><div class="process-card-top"><span class="process-card-icon">${icon('search')}</span><span class="process-card-number">02</span></div><h3>Find the Right Opportunities</h3><p>Identify practical marketing channels, content ideas, and AI opportunities that fit your business.</p></article><article><div class="process-card-top"><span class="process-card-icon">${icon('content')}</span><span class="process-card-number">03</span></div><h3>Create Your Marketing Plan</h3><p>Receive clear next steps you can begin applying to improve your marketing direction.</p></article></div></div></section>
-  <section class="section services-preview"><div class="shell"><div class="homepage-services-head"><span class="eyebrow">SERVICES</span><h2 class="display-title">Practical Digital Marketing Services<br> Built Around Your <em>Business Goals</em></h2><p class="section-lead">Explore practical services designed to improve your online presence, reach potential customers, and create a clearer marketing direction.</p><a class="underlined-link" href="/services/">Explore All Services</a></div><div class="service-showcase-list">${homeServiceShowcases()}</div><div class="section-cta"><a class="button button-primary" href="/consultation/">Book a Free Consultation</a></div></div></section>
-  <section class="section process-section"><div class="shell process-grid"><div><span class="eyebrow">HOW IT WORKS</span><h2 class="display-title">A practical process, built around <em>your business.</em></h2><a class="button button-primary process-cta" href="/consultation/">Book a Free Consultation</a></div><div class="steps"><div class="step"><span>01</span><div><h3>Understand Your Business</h3><p>First, I learn about your business, audience, goals, and current marketing.</p></div></div><div class="step"><span>02</span><div><h3>Find the Right Opportunities</h3><p>I identify useful marketing channels, AI tools, and practical improvements.</p></div></div><div class="step"><span>03</span><div><h3>Create Your Marketing Plan</h3><p>You get practical recommendations and a clear action plan that you can start implementing.</p></div></div></div></div></section>
-  <section class="section"><div class="shell faq-wrap"><div><span class="eyebrow">FAQ</span><h2 class="display-title">A few helpful <em>answers.</em></h2></div><div class="faq-list"><details><summary>What happens during a free consultation?</summary><p>We discuss your business, audience, current marketing, goals, and challenges. I’ll identify practical opportunities and outline a customized Digital Marketing Plan.</p></details><details><summary>Who is the consultation for?</summary><p>It is for small and medium-sized businesses looking for practical ways to improve their online presence, attract potential customers, or generate leads.</p></details><details><summary>Do I need to be using AI already?</summary><p>No. We can discuss where AI may help your marketing and which tasks are better handled with a straightforward approach.</p></details><details><summary>Will I receive a plan I can use?</summary><p>The consultation is focused on practical recommendations and clear next steps tailored to your business.</p></details></div></div></section>
-  ${cta()}`
+  title: 'Aaditya Dahal — AI & Digital Marketing | Aaditya Creatives',
+  description: 'Explore my approach to AI, digital marketing, and practical decisions for small businesses.',
+  body: studioHomepage(servicesData, serviceMedia),
+  headExtra: '<link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities">',
+  bodyClassExtra: 'studio'
 });
 
 function innerHero(kicker, heading, lead, extra='', className='', textExtra='') {
   return `<section class="inner-hero ${className}"><div class="shell inner-hero-grid"><div><span class="eyebrow"><span class="eyebrow-line"></span> ${kicker}</span><h1>${heading}</h1><p>${lead}</p>${textExtra}</div>${extra}</div></section>`;
 }
 
+const aboutServiceCards = [
+  {title:'AI-Powered Digital Marketing',description:'Explore how AI and digital marketing can work together to support smarter marketing activities and business growth.',icon:'spark',links:[['Explore the service','/services/ai-powered-digital-marketing/']]},
+  {title:'Paid Advertising',description:'Plan digital advertising through platforms such as Meta Ads and Google Ads, with a focus on reaching relevant audiences.',icon:'target',links:[['Explore the service','/services/paid-advertising/']]},
+  {title:'Content & Email Marketing',description:'Develop content and email activities that help businesses communicate with their audiences and maintain meaningful connections.',icon:'content',links:[['Content Marketing','/services/content-marketing/'],['Email Marketing','/services/email-marketing-and-lead-generation/']]},
+  {title:'Website Design',description:'Create responsive, professional websites that communicate a business’s value and provide a clear experience for visitors.',icon:'window',links:[['Explore the service','/services/websites-landing-pages/']]},
+  {title:'Digital Marketing Strategy',description:'Understand business objectives and identify suitable digital marketing channels, priorities, and next steps.',icon:'search',links:[['Read the strategy guide','/blog/simple-digital-marketing-strategy-small-business/']]}
+];
+
 const about = page({
   title:'About Aaditya | Aaditya Creatives',
-  description:"I'm building my career around the intersection of AI, digital marketing, and business growth.",
+  description:'Meet Aaditya Dahal and learn about his practical, research-led approach to AI and digital marketing for growing businesses.',
   active:'/about/',
-  body:`${innerHero('ABOUT ME', 'AI, digital marketing, and <em>business growth.</em>', "I'm building my career around the intersection of AI, digital marketing, and business growth.", '<figure class="about-hero-photo"><img src="/about-portrait.png" width="1114" height="1412" alt="Portrait of Aaditya against a teal background" fetchpriority="high" decoding="async"></figure>', 'about-image-hero')}
-  <section class="section"><div class="shell story-grid"><div><span class="eyebrow">MY PURPOSE</span><h2 class="display-title">Marketing should have a <em>clear purpose.</em></h2></div><div class="rich-copy"><p>I believe digital marketing shouldn't be about simply posting more content or spending more money on ads. It should have a clear purpose — reaching the right people, building trust, generating leads, and helping businesses grow.</p><p>My goal is to help small and medium business owners understand where their marketing can improve and use AI and digital tools to create a more effective marketing system.</p><p>I'm continuously developing my skills through practical projects, learning, experimentation, and real-world application.</p></div></div></section>
-  <section class="section about-principles-section"><div class="shell"><div class="section-head"><div><span class="eyebrow">HOW I WORK</span><h2 class="display-title">Practical thinking, <em>clearly explained.</em></h2></div><p class="section-head-note">My work is developing through independent practice, careful research, experimentation, and applied learning.</p></div><div class="about-principles"><article><span>01</span><h3>Business context first</h3><p>Recommendations begin with the business, audience, available resources, and the problem that needs attention.</p></article><article><span>02</span><h3>Useful AI, with human review</h3><p>AI can support research and workflows, while facts, decisions, brand voice, and final quality remain carefully reviewed.</p></article><article><span>03</span><h3>Clear and honest guidance</h3><p>The focus is on practical next steps and realistic expectations without invented credentials or guaranteed results.</p></article></div></div></section>
-  <section class="section tint-section"><div class="shell intro-grid"><div><span class="eyebrow">MY APPROACH</span><h2 class="display-title">Understand the business. <em>Take action.</em></h2></div><div class="intro-copy"><p class="flow-line">Understand the business → Find the opportunity → Build the strategy → Take action.</p><p>I focus on simple, practical marketing rather than complicated strategies that are difficult to use.</p><a class="underlined-link" href="/consultation/">Book a Free Consultation</a></div></div></section>
-  ${cta()}`
+  body:`${innerHero('ABOUT ME', 'Hi, I’m <em>Aaditya Dahal.</em>', 'I bring AI, marketing, and creativity together to explore better digital experiences for growing businesses.', '<figure class="about-hero-photo"><img src="/about-portrait-orange.png" width="1024" height="1536" alt="Portrait of Aaditya Dahal wearing a burnt-orange shirt" fetchpriority="high" decoding="async"></figure>', 'about-image-hero')}
+  <section class="section about-story-section"><div class="shell story-grid"><div><span class="eyebrow">MY JOURNEY</span><h2 class="display-title">Learning, building, and <em>thinking practically.</em></h2></div><div class="rich-copy"><p>I’m Aaditya, developing my professional skills in AI and digital marketing with a growing interest in helping businesses make better use of technology and creative ideas.</p><p>Through AADITYA CREATIVES, I’m building a professional platform focused on helping small and medium-sized businesses strengthen their digital presence, connect with their audiences, and explore practical opportunities for growth.</p><p>My journey brings together digital marketing, AI-powered tools, and website design. I’m continuously learning, experimenting, and developing my skills to make digital work thoughtful, useful, and connected to real business goals.</p><p>I believe effective marketing begins with understanding the business. Every business has different goals, customers, and challenges; its digital strategy should reflect that.</p></div></div></section>
+  <section class="section about-principles-section"><div class="shell"><div class="section-head"><div><span class="eyebrow">MY APPROACH</span><h2 class="display-title">Start with understanding. <em>Keep improving.</em></h2></div><p class="section-head-note">A practical process shaped by business needs, useful tools, and what we learn along the way.</p></div><div class="about-principles about-approach-cards"><article><span class="about-card-icon">${icon('target')}</span><span class="about-card-number">01</span><h3>Understand the Business</h3><p>I begin by understanding a business’s goals, audience, current marketing, and challenges.</p></article><article><span class="about-card-icon">${icon('search')}</span><span class="about-card-number">02</span><h3>Find Practical Opportunities</h3><p>I explore marketing strategies, digital channels, and AI tools that may support the business’s objectives.</p></article><article><span class="about-card-icon">${icon('window')}</span><span class="about-card-number">03</span><h3>Build and Improve</h3><p>I focus on creating useful digital experiences and improving marketing activities through learning, testing, and refinement.</p></article></div></div></section>
+  <section class="section tint-section about-services-section"><div class="shell"><div class="section-head"><div><span class="eyebrow">WHAT I WORK ON</span><h2 class="display-title">Digital work with a <em>clear purpose.</em></h2></div><p class="section-head-note">Explore the areas I’m developing and the ways they may support your business.</p></div><div class="about-services-grid">${aboutServiceCards.map((service,index)=>`<article class="about-service-card"><div class="about-service-top"><span class="about-card-icon">${icon(service.icon)}</span><span class="about-card-number">0${index+1}</span></div><h3>${service.title}</h3><p>${service.description}</p><div class="about-service-links">${service.links.map(([label,url])=>`<a href="${url}">${label} <span aria-hidden="true">↗</span></a>`).join('')}</div></article>`).join('')}</div></div></section>
+  <section class="section about-contact-section"><div class="shell about-contact-grid"><div><span class="eyebrow">LET'S CONNECT</span><h2 class="display-title">Have a project, a question, <em>or an idea?</em></h2></div><div><p>I’d be happy to hear from you. Whether you’re exploring a digital marketing project, need a website, or simply want to discuss an idea, feel free to get in touch.</p><a class="button button-primary" href="/contact/">Contact Me</a></div></div></section>`
 });
 
 const services = page({
@@ -339,13 +354,42 @@ function strategyThumbnail({className='',eager=false }={}) {
   return `<picture class="blog-thumbnail-picture ${className}"><source type="image/webp" srcset="/images/blog/simple-digital-marketing-strategy-640.webp 640w, /images/blog/simple-digital-marketing-strategy-960.webp 960w, /images/blog/simple-digital-marketing-strategy-1440.webp 1440w" sizes="(max-width:700px) calc(100vw - 2rem), (max-width:1000px) 90vw, 1200px"><img src="/images/blog/simple-digital-marketing-strategy-fallback.jpg" width="1440" height="810" alt="${strategyArticle.imageAlt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''}></picture>`;
 }
 
+const publishedArticles = [strategyArticle, aiMarketingArticle, facebookAdsArticle];
+
+function articleThumbnail(article, options={}) {
+  if (article.slug === strategyArticle.slug) return strategyThumbnail(options);
+  if (article.slug === aiMarketingArticle.slug) return aiMarketingThumbnail(options);
+  return blogThumbnail(options);
+}
+
+function articleCard(article, {featured=false, related=false}={}) {
+  const classes = related ? 'related-article-card' : `editorial-article-card${featured ? ' is-featured' : ''}`;
+  return `<article class="${classes}" data-blog-article data-category="${article.category}" data-article-slug="${article.slug}" data-reveal-card>${articleThumbnail(article,{className:related ? 'related-article-image' : 'editorial-card-image',eager:featured})}<div class="${related ? 'related-article-copy' : 'editorial-card-copy'}"><span class="article-card-meta"><span>${article.category}</span><span data-reading-time="${article.slug}">${article.readingTime}</span></span><h3><a href="/blog/${article.slug}/">${article.title}</a></h3><p>${article.description}</p><a class="blog-read-link" href="/blog/${article.slug}/" aria-label="Read ${article.title}">Read Article <span aria-hidden="true">↗</span></a></div></article>`;
+}
+
+function relatedArticles(currentSlug) {
+  return `<section class="article-related" aria-labelledby="related-articles-title"><div class="article-related-head"><span class="eyebrow">KEEP LEARNING</span><h2 id="related-articles-title">Related Articles</h2></div><div class="related-article-grid">${publishedArticles.filter(article=>article.slug !== currentSlug).map(article=>articleCard(article,{related:true})).join('')}</div></section>`;
+}
+
+function articleBreadcrumb(article) {
+  return `<nav class="article-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${article.category}</span></nav>`;
+}
+
+function articleSidebar() {
+  return `<aside class="article-toc" aria-label="Article navigation"><details open data-article-toc-disclosure><summary>In this article</summary><ol data-article-toc></ol></details><div class="article-sidebar-meta"><span>Estimated reading time</span><strong data-current-reading-time>Calculating…</strong><span data-reading-percent>0% read</span></div><a class="article-sidebar-cta" href="/consultation/">Discuss this topic <span aria-hidden="true">↗</span></a></aside>`;
+}
+
+function articleBackToTop() {
+  return `<button class="article-back-to-top" type="button" data-back-to-top aria-label="Back to top"><span aria-hidden="true">↑</span><span>Top</span></button>`;
+}
+
 const blog = page({
   title:'Blog | Aaditya Creatives',
   description:'Simple insights about AI, digital marketing, and business growth to help business owners make better marketing decisions.',
   active:'/blog/',
-  body:`${innerHero('BLOG', 'Simple insights for <em>better marketing decisions.</em>', 'Simple insights about AI, digital marketing, and business growth — created to help business owners make better marketing decisions.')}
-  <section class="section"><div class="shell"><div class="blog-published-head"><div><span class="eyebrow">LATEST ARTICLES</span><h2>Practical guidance for better marketing decisions.</h2></div><p>Set a clear direction, use practical AI responsibly, follow the customer journey, and make decisions from useful evidence.</p></div><div class="published-article-list"><article class="topic-card topic-card-published">${strategyThumbnail()}<div class="topic-card-body"><span>${strategyArticle.category} · ${strategyArticle.readingTime}</span><h3>${strategyArticle.title}</h3><p>${strategyArticle.description}</p><a class="blog-read-link" href="/blog/${strategyArticle.slug}/" aria-label="Read ${strategyArticle.title}">Read Article <span aria-hidden="true">↗</span></a></div></article><article class="topic-card topic-card-published">${aiMarketingThumbnail()}<div class="topic-card-body"><span>${aiMarketingArticle.category} · ${aiMarketingArticle.readingTime}</span><h3>${aiMarketingArticle.title}</h3><p>${aiMarketingArticle.description}</p><a class="blog-read-link" href="/blog/${aiMarketingArticle.slug}/" aria-label="Read ${aiMarketingArticle.title}">Read Article <span aria-hidden="true">↗</span></a></div></article><article class="topic-card topic-card-published">${blogThumbnail()}<div class="topic-card-body"><span>${facebookAdsArticle.category} · ${facebookAdsArticle.readingTime}</span><h3>${facebookAdsArticle.title}</h3><p>${facebookAdsArticle.description}</p><a class="blog-read-link" href="/blog/${facebookAdsArticle.slug}/" aria-label="Read ${facebookAdsArticle.title}">Read Article <span aria-hidden="true">↗</span></a></div></article></div></div></section>
-  ${cta('Reading about marketing is a good start.', 'Understanding how it applies to your specific business is even more valuable. Book a free consultation and get a customized digital marketing plan based on your business, goals, and current situation.')}`
+  body:`<section class="blog-editorial-hero"><div class="shell"><span class="eyebrow"><span class="eyebrow-line"></span> BLOG / INSIGHTS</span><h1>Ideas That Help Your <em>Business Grow.</em></h1><p>Explore practical guides, marketing strategies, and AI-powered insights designed to help small businesses make better digital marketing decisions.</p></div></section>
+  <section class="blog-directory"><div class="shell"><div class="blog-directory-head"><div><span class="eyebrow">LATEST ARTICLES</span><h2>Practical guidance for <em>better decisions.</em></h2></div><p>Clear explanations, responsible AI guidance, and useful marketing frameworks for small-business owners.</p></div><div class="blog-filter" role="group" aria-label="Filter articles by category"><button type="button" class="is-active" data-blog-filter="all" aria-pressed="true">All Articles</button><button type="button" data-blog-filter="${aiMarketingArticle.category}" aria-pressed="false">AI &amp; Digital Marketing</button><button type="button" data-blog-filter="${facebookAdsArticle.category}" aria-pressed="false">Paid Advertising</button><button type="button" data-blog-filter="${strategyArticle.category}" aria-pressed="false">Business Growth</button></div><p class="sr-only" data-blog-filter-status aria-live="polite">Showing all 3 articles.</p><div class="blog-featured" data-blog-list>${articleCard(strategyArticle,{featured:true})}</div><div class="blog-card-grid" data-blog-list>${articleCard(aiMarketingArticle)}${articleCard(facebookAdsArticle)}</div><p class="blog-empty-state" data-blog-empty hidden>No articles are available in this category yet.</p></div></section>
+  ${cta('Reading About Marketing Is a Good Start.', 'Understanding how it applies to your specific business is even more valuable. Book a free consultation and get a customized digital marketing plan based on your business, goals, and current situation.')}`
 });
 
 const facebookAdsStructuredData = JSON.stringify({
@@ -368,8 +412,8 @@ const facebookAdsArticlePage = page({
   ogType:'article',
   headExtra:`<meta name="keywords" content="Facebook Ads, Meta Ads, paid advertising, ad performance, lead generation, campaign audit"><script type="application/ld+json">${facebookAdsStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy"><a class="article-back" href="/blog/">← Back to Blog</a><span class="eyebrow">${facebookAdsArticle.category}</span><h1>${facebookAdsArticle.title}</h1><p class="article-deck">A practical guide to finding where an advertising campaign is losing momentum—and deciding what to investigate before increasing the budget or rebuilding everything.</p><div class="article-meta"><span>By Aaditya Dahal</span><span>${facebookAdsArticle.readingTime}</span></div></div>${blogThumbnail({className:'article-hero-image',eager:true})}</div></header>
-  <div class="shell article-layout"><aside class="article-toc" aria-label="Article contents"><strong>In this article</strong><ol><li><a href="#what-success-means">Define success</a></li><li><a href="#why-ads-underperform">Common problems</a></li><li><a href="#diagnose">Diagnose the journey</a></li><li><a href="#audit-checklist">Audit checklist</a></li><li><a href="#next-steps">Next steps</a></li></ol></aside><div class="article-content">
+  body:`<article class="blog-article" data-article-root data-article-slug="${facebookAdsArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(facebookAdsArticle)}<span class="eyebrow">${facebookAdsArticle.category}</span><h1>${facebookAdsArticle.title}</h1><p class="article-deck">A practical guide to finding where an advertising campaign is losing momentum—and deciding what to investigate before increasing the budget or rebuilding everything.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${facebookAdsArticle.readingTime}</span></div></div>${blogThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">You launch a Facebook or Instagram campaign, watch the impressions and clicks arrive, and wait for enquiries or sales. A few days later, the advertising account shows activity—but the business results you expected are missing. It is tempting to increase the budget, change the audience, or replace the creative immediately.</p>
   <p>That reaction is understandable, but advertising performance rarely depends on one setting. The campaign objective, offer, audience, creative, landing page, tracking, budget, and follow-up process all form one customer journey. A weakness at any stage can reduce the value of the stages before it.</p>
   <p>This guide explains how those parts connect, which warning signs to look for, and how to investigate underperformance systematically. The examples are illustrations, not guaranteed explanations for every campaign.</p>
@@ -430,7 +474,7 @@ const facebookAdsArticlePage = page({
   <aside class="article-cta"><span class="eyebrow">FREE CONSULTATION</span><h2>Not sure why your ads are not generating the results you expected?</h2><p>Book a free consultation to discuss your business goals, current marketing challenges, and practical next steps. The conversation can help you organize what to review without promising guaranteed leads, sales, or revenue.</p><a class="button button-primary" href="/consultation/">Book a Free Consultation</a></aside>
   <div class="article-sources"><h2>Helpful official resources</h2><ul><li><a href="https://www.facebook.com/business/ads/ad-objectives" target="_blank" rel="noopener noreferrer">Meta: Campaign objectives</a></li><li><a href="https://www.facebook.com/business/tools/meta-pixel" target="_blank" rel="noopener noreferrer">Meta: Meta Pixel</a></li><li><a href="https://www.facebook.com/business/m/conversions-api" target="_blank" rel="noopener noreferrer">Meta: Conversions API</a></li><li><a href="https://web.dev/articles/optimize-lcp" target="_blank" rel="noopener noreferrer">web.dev: Optimize Largest Contentful Paint</a></li></ul></div>
   <a class="article-back article-back-bottom" href="/blog/">← Return to all articles</a>
-  </div></div></article>`
+  </div></div>${relatedArticles(facebookAdsArticle.slug)}${articleBackToTop()}</article>`
 });
 
 const formEndpoint = '/api/submit-form';
@@ -502,8 +546,8 @@ const aiMarketingArticlePage = page({
   ogType:'article',
   headExtra:`<meta name="keywords" content="AI in digital marketing for small businesses, AI marketing tools, social media planning, content creation, customer research"><script type="application/ld+json">${aiMarketingStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy"><a class="article-back" href="/blog/">← Back to Blog</a><span class="eyebrow">${aiMarketingArticle.category}</span><h1>${aiMarketingArticle.title}</h1><p class="article-deck">A practical guide to using AI for research, planning, content, email, websites, and analysis—without replacing human judgment or exposing sensitive information.</p><div class="article-meta"><span>By Aaditya Dahal</span><span>${aiMarketingArticle.readingTime}</span></div></div>${aiMarketingThumbnail({className:'article-hero-image',eager:true})}</div></header>
-  <div class="shell article-layout"><aside class="article-toc" aria-label="Article contents"><strong>In this article</strong><ol><li><a href="#what-ai-can-do">What AI can do</a></li><li><a href="#six-practical-uses">Six practical uses</a></li><li><a href="#choosing-tools">Choosing tools</a></li><li><a href="#seven-day-plan">7-day plan</a></li><li><a href="#mistakes">Mistakes to avoid</a></li><li><a href="#action-checklist">Action checklist</a></li></ol></aside><div class="article-content">
+  body:`<article class="blog-article" data-article-root data-article-slug="${aiMarketingArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(aiMarketingArticle)}<span class="eyebrow">${aiMarketingArticle.category}</span><h1>${aiMarketingArticle.title}</h1><p class="article-deck">A practical guide to using AI for research, planning, content, email, websites, and analysis—without replacing human judgment or exposing sensitive information.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${aiMarketingArticle.readingTime}</span></div></div>${aiMarketingThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">Small-business marketing often has to happen between customer work, administration, sales, and everyday operations. Researching an audience, planning content, writing emails, creating advertisements, and reviewing performance all require time that may not be available.</p>
   <p>AI can support parts of that workload. It can organize notes, suggest starting points, create first drafts, and help a business owner ask better questions about marketing data. It cannot automatically understand every customer, create a complete strategy, verify every fact, or guarantee sales.</p>
   <p>The most sensible approach is to give AI one clearly defined job, provide relevant non-sensitive context, review the output carefully, and measure whether the workflow improves quality or saves useful time. Current <a href="https://aws.amazon.com/smart-business/resources-for-smb/ai-in-marketing/" target="_blank" rel="noopener noreferrer">AWS guidance for small and medium businesses</a> similarly recommends starting with a small, measurable use case and expanding only when it is working.</p>
@@ -578,7 +622,7 @@ const aiMarketingArticlePage = page({
   <section class="article-cta"><span class="eyebrow">FREE CONSULTATION</span><h2>Not sure where AI could fit into your marketing?</h2><p>Book a free consultation to discuss your business goals, current challenges, and practical next steps—without assuming that every task needs AI.</p><a class="button button-primary" href="/consultation/">Book a Free Consultation</a></section>
   <section class="article-sources"><h2>Further reading</h2><ul><li><a href="https://developers.google.com/search/docs/fundamentals/using-gen-ai-content" target="_blank" rel="noopener noreferrer">Google Search: Guidance on generative AI content</a></li><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">Google Search: Creating helpful, reliable, people-first content</a></li><li><a href="https://www.ncsc.govt.nz/protect-your-organisation/ai-guide-for-small-businesses/" target="_blank" rel="noopener noreferrer">New Zealand NCSC: Artificial intelligence guide for small businesses</a></li><li><a href="https://aws.amazon.com/smart-business/resources-for-smb/ai-in-marketing/" target="_blank" rel="noopener noreferrer">AWS: AI marketing strategies for SMB growth and risk management</a></li></ul></section>
   <p class="article-back-bottom"><a href="/blog/">← Return to all articles</a></p>
-  </div></div></article>`
+  </div></div>${relatedArticles(aiMarketingArticle.slug)}${articleBackToTop()}</article>`
 });
 
 const strategyStructuredData = JSON.stringify({
@@ -601,8 +645,8 @@ const strategyArticlePage = page({
   ogType:'article',
   headExtra:`<meta name="keywords" content="digital marketing strategy for small businesses, marketing plan, target audience, digital marketing channels, marketing budget, marketing goals"><script type="application/ld+json">${strategyStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy"><a class="article-back" href="/blog/">← Back to Blog</a><span class="eyebrow">${strategyArticle.category}</span><h1>${strategyArticle.title}</h1><p class="article-deck">A practical seven-step framework for deciding what to prioritize, how to use a limited budget, and how to learn from real customer and performance evidence.</p><div class="article-meta"><span>By Aaditya Dahal</span><span>${strategyArticle.readingTime}</span></div></div>${strategyThumbnail({className:'article-hero-image',eager:true})}</div></header>
-  <div class="shell article-layout"><aside class="article-toc" aria-label="Article contents"><strong>In this article</strong><ol><li><a href="#what-strategy-means">What strategy means</a></li><li><a href="#seven-steps">Seven practical steps</a></li><li><a href="#common-mistakes">Mistakes to avoid</a></li><li><a href="#thirty-day-plan">30-day plan</a></li><li><a href="#strategy-checklist">Checklist</a></li></ol></aside><div class="article-content">
+  body:`<article class="blog-article" data-article-root data-article-slug="${strategyArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(strategyArticle)}<span class="eyebrow">${strategyArticle.category}</span><h1>${strategyArticle.title}</h1><p class="article-deck">A practical seven-step framework for deciding what to prioritize, how to use a limited budget, and how to learn from real customer and performance evidence.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${strategyArticle.readingTime}</span></div></div>${strategyThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">A small business can spend weeks posting on social media, updating its website, trying advertisements, and testing new tools without knowing whether those activities support the same goal. The problem is not always a lack of effort. It is often a lack of direction.</p>
   <p>A simple digital marketing strategy connects the business goal, customer, offer, message, channels, budget, activities, and measurement. It helps a business decide what deserves attention now—and what can wait.</p>
   <p>A strategy cannot guarantee leads, sales, rankings, or revenue. Markets, competitors, customer needs, pricing, execution, and timing all affect outcomes. Its value is that it gives the business a reason for each action and a way to learn from results.</p>
@@ -671,7 +715,7 @@ const strategyArticlePage = page({
   <section class="article-cta"><span class="eyebrow">FREE CONSULTATION</span><h2>Need help deciding where to focus your digital marketing?</h2><p>Book a free consultation to discuss your business goals, current challenges, and practical next steps.</p><a class="button button-primary" href="/consultation/">Book a Free Consultation</a></section>
   <section class="article-sources"><h2>Further reading</h2><ul><li><a href="https://www.sba.gov/counseling/manage-your-business/" target="_blank" rel="noopener noreferrer">U.S. Small Business Administration: Manage your business and make a marketing plan</a></li><li><a href="https://www.business.gov.uk/export-from-uk/learn/categories/prepare-sell-new-country/digital-marketing/how-to-create-a-digital-marketing-strategy/" target="_blank" rel="noopener noreferrer">UK Government: How to create a digital marketing strategy</a></li><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">Google Search: Creating helpful, reliable, people-first content</a></li><li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noopener noreferrer">Google Search: SEO Starter Guide</a></li></ul></section>
   <p class="article-back-bottom"><a href="/blog/">← Return to all articles</a></p>
-  </div></div></article>`
+  </div></div>${relatedArticles(strategyArticle.slug)}${articleBackToTop()}</article>`
 });
 
 const contact = page({
@@ -726,6 +770,41 @@ const routes = [
   ['blog', blog], [`blog/${strategyArticle.slug}`, strategyArticlePage], [`blog/${aiMarketingArticle.slug}`, aiMarketingArticlePage], [`blog/${facebookAdsArticle.slug}`, facebookAdsArticlePage], ['contact', contact], ['consultation', consultation], ['thank-you', thankYou], ['privacy', privacy], ['terms', terms],
   ...servicePages
 ];
+
+function calculateReadingMinutes(html) {
+  const contentStart = html.indexOf('data-article-content>');
+  if (contentStart < 0) return null;
+  const contentEnd = html.indexOf('</div></div><section class="article-related"', contentStart);
+  const articleHtml = html.slice(contentStart, contentEnd > contentStart ? contentEnd : undefined);
+  const plainText = articleHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z0-9#]+;/gi, ' ');
+  const words = plainText.match(/[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*/g) || [];
+  return Math.max(1, Math.ceil(words.length / 220));
+}
+
+const articleReadingTimes = new Map(
+  routes
+    .filter(([route]) => route.startsWith('blog/') && route.split('/').length === 2)
+    .map(([route, html]) => [route.slice(5), calculateReadingMinutes(html)])
+    .filter(([, minutes]) => minutes)
+);
+
+const hydratedRoutes = routes.map(([route, html]) => {
+  let hydratedHtml = html;
+  articleReadingTimes.forEach((minutes, slug) => {
+    hydratedHtml = hydratedHtml.replace(
+      new RegExp(`(<span data-reading-time="${slug}">)[^<]*(</span>)`, 'g'),
+      `$1${minutes} min read$2`
+    );
+    if (route === `blog/${slug}`) {
+      hydratedHtml = hydratedHtml.replace(/(<span data-current-reading-time>)[^<]*(<\/span>)/g, `$1${minutes} min read$2`);
+    }
+  });
+  return [route, hydratedHtml];
+});
 await Promise.all([
   rm(new URL('ne/', out), {recursive:true, force:true}),
   rm(new URL('services/google-ads/', out), {recursive:true, force:true}),
@@ -736,7 +815,7 @@ await Promise.all([
   rm(new URL('services/lead-generation/', out), {recursive:true, force:true}),
   rm(new URL('projects/', out), {recursive:true, force:true})
 ]);
-await Promise.all(routes.map(([route, html]) => writeRoute(route, html)));
+await Promise.all(hydratedRoutes.map(([route, html]) => writeRoute(route, html)));
 await writeFile(new URL('_redirects', out), [
   '/ne/* /:splat 301',
   '/services/google-ads/* /services/ 301',
@@ -745,7 +824,7 @@ await writeFile(new URL('_redirects', out), [
   '/services/meta-ads/* /services/paid-advertising/ 301',
   '/services/email-marketing/* /services/email-marketing-and-lead-generation/ 301',
   '/services/lead-generation/* /services/email-marketing-and-lead-generation/ 301',
-  '/projects/* /services/ 301'
+  '/projects/* /#selected-work 301'
 ].join('\n'));
 await Promise.all([
   writeRedirect('ne', '/'),
@@ -755,6 +834,6 @@ await Promise.all([
   writeRedirect('services/meta-ads', '/services/paid-advertising/'),
   writeRedirect('services/email-marketing', '/services/email-marketing-and-lead-generation/'),
   writeRedirect('services/lead-generation', '/services/email-marketing-and-lead-generation/'),
-  writeRedirect('projects', '/services/')
+  writeRedirect('projects', '/#selected-work')
 ]);
 console.log(`Built ${routes.length} English pages and legacy redirects`);

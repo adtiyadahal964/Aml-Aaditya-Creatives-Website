@@ -320,14 +320,17 @@ test('generated consultation form contains exactly six visible named controls', 
   assert.match(form, />Book My Free Consultation</);
 });
 
-test('client redirects consultation only after confirmed API success and preserves failures', () => {
+test('client redirects contact and consultation forms only after confirmed API success', () => {
   const client = readFileSync(join(__dirname, '..', 'dist', 'site.js'), 'utf8');
   const confirmationCheck = client.indexOf("payload.success !== true");
-  const redirect = client.indexOf("location.assign('/thank-you/?type=consultation')");
+  const redirect = client.indexOf('location.assign(`/thank-you/?type=${submissionType}`)');
   const failureHandler = client.indexOf('} catch (error) {', redirect);
   assert.ok(confirmationCheck > -1 && redirect > confirmationCheck);
   assert.ok(failureHandler > redirect);
-  assert.match(client.slice(confirmationCheck, redirect), /sessionStorage\.setItem\('aaditya-consultation-name'/);
+  assert.match(client.slice(confirmationCheck, redirect), /sessionStorage\.setItem\('aaditya-submission-name'/);
+  assert.match(client.slice(confirmationCheck, redirect), /isConsultation \? 'consultation' : 'contact'/);
+  assert.match(client, /submissionType === 'contact'[\s\S]*Your message has been received successfully\./);
+  assert.match(client, /I’ll review your message and contact you using the email address you provided\./);
 });
 
 test('generated service pages use the approved six-image mapping', () => {
@@ -337,7 +340,7 @@ test('generated service pages use the approved six-image mapping', () => {
   const expectedFiles = [
     'ai-marketing-new.jpg',
     'paid-advertising-new.jpg',
-    'content-marketing-480.webp',
+    'content-marketing-pexels.jpg',
     'email-lead-generation-new.jpg',
     'websites-landing-pages-new.jpg',
     'seo-new.jpg',
@@ -345,12 +348,31 @@ test('generated service pages use the approved six-image mapping', () => {
 
   for (const file of expectedFiles) {
     assert.match(home, new RegExp(file.replace('.', '\\.')));
-    assert.match(overview, new RegExp(file.replace('.', '\\.')));
     assert.ok(existsSync(join(root, 'dist', 'images', 'services', file)), `${file} should exist`);
   }
 
-  assert.equal((home.match(/service-showcase-media/g) || []).length, 6);
-  assert.equal((overview.match(/service-overview-media/g) || []).length, 6);
+  assert.equal((home.match(/class="st-cap"/g) || []).length, 6);
+  assert.equal((home.match(/class="st-cap-thumb"/g) || []).length, 6);
+  assert.equal((overview.match(/class="service-feature /g) || []).length, 6);
+  assert.equal((overview.match(/class="service-art"/g) || []).length, 6);
+  assert.equal((overview.match(/class="media-frame service-art-image/g) || []).length, 6);
+  for (const file of expectedFiles) assert.ok(overview.includes(file), `${file} should appear in the Services section`);
+  assert.doesNotMatch(overview, /service-orbit|service-art-caption/);
+  assert.match(overview, /service-feature--paid-advertising/);
+  assert.match(overview, /service-feature--content-marketing/);
+});
+
+test('Projects page is removed while old links redirect to selected work', () => {
+  const root = join(__dirname, '..', 'dist');
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const redirects = readFileSync(join(root, '_redirects'), 'utf8');
+  const projectRedirect = readFileSync(join(root, 'projects', 'index.html'), 'utf8');
+
+  assert.doesNotMatch(home, /href="\/projects\//);
+  assert.match(home, /id="selected-work"/);
+  assert.match(redirects, /\/projects\/\* \/#selected-work 301/);
+  assert.match(projectRedirect, /#selected-work/);
+  assert.doesNotMatch(projectRedirect, /<h1>Ideas made/);
 });
 
 test('generated article pages include the reading-progress enhancement', () => {
@@ -363,5 +385,66 @@ test('generated article pages include the reading-progress enhancement', () => {
     const html = readFileSync(join(root, slug, 'index.html'), 'utf8');
     assert.match(html, /data-reading-progress/);
     assert.match(html, /class="article-reading-progress"[^>]*aria-hidden="true"/);
+    assert.match(html, /data-article-content/);
+    assert.match(html, /data-article-toc/);
+    assert.match(html, /data-back-to-top/);
+    assert.equal((html.match(/related-article-card/g) || []).length, 2);
+    const relatedSection = html.match(/<section class="article-related"[\s\S]*?<\/section>/)?.[0] || '';
+    assert.doesNotMatch(relatedSection, new RegExp(`/blog/${slug}/`));
   }
+});
+
+test('blog listing exposes relevant accessible filters and editorial cards', () => {
+  const html = readFileSync(join(__dirname, '..', 'dist', 'blog', 'index.html'), 'utf8');
+  assert.match(html, /BLOG \/ INSIGHTS/);
+  assert.match(html, /Ideas That Help Your <em>Business Grow\.<\/em>/);
+  assert.equal((html.match(/data-blog-filter=/g) || []).length, 4);
+  assert.equal((html.match(/data-blog-article/g) || []).length, 3);
+  assert.equal((html.match(/data-reading-time=/g) || []).length, 3);
+  assert.doesNotMatch(html, /data-blog-filter="CONTENT MARKETING"/);
+  assert.doesNotMatch(html, /data-blog-filter="SEO"/);
+});
+
+test('client generates article navigation, calculates reading time, and scopes progress to article content', () => {
+  const client = readFileSync(join(__dirname, '..', 'dist', 'site.js'), 'utf8');
+  assert.match(client, /articleContent\.querySelectorAll\('h2'\)/);
+  assert.match(client, /Math\.ceil\(words \/ 220\)/);
+  assert.match(client, /articleContent\.offsetHeight/);
+  assert.match(client, /data-reading-percent/);
+  assert.match(client, /data-back-to-top/);
+  assert.match(client, /data-blog-filter/);
+});
+
+test('generated Home and About pages keep the portraits and direct visitors to the shared contact system', () => {
+  const root = join(__dirname, '..');
+  const home = readFileSync(join(root, 'dist', 'index.html'), 'utf8');
+  const about = readFileSync(join(root, 'dist', 'about', 'index.html'), 'utf8');
+
+  assert.match(home, /src="\/hero-aaditya\.webp"/);
+  assert.match(home, /alt="Aaditya seated at his workspace beside the message Let’s Build Something Great Together"/);
+  assert.doesNotMatch(home, /studio-story\.jpg/);
+  assert.match(home, /class="st-close"[\s\S]*studio-byline-420\.jpg[\s\S]*width="420" height="420"/);
+  assert.match(home, /class="st-studies"[\s\S]*class="st-study-preview"[^>]*>[\s\S]*data-study-preview-image/);
+  assert.doesNotMatch(home, /class="st-study-body"[^>]*>[\s\S]*?<figure>/);
+  assert.ok(existsSync(join(root, 'dist', 'images', 'studio', 'studio-byline-420.jpg')));
+  assert.match(about, /src="\/about-portrait-orange\.png"/);
+  assert.match(about, /Hi, I’m <em>Aaditya Dahal\.<\/em>/);
+  assert.match(about, /Understand the Business/);
+  assert.match(about, /Find Practical Opportunities/);
+  assert.match(about, /Build and Improve/);
+  assert.match(about, /class="about-services-grid"/);
+  assert.match(about, /href="\/contact\/"><span class="button-label">Contact Me<\/span><\/a>/);
+  assert.doesNotMatch(about, /about-consultation-cta/);
+  const contact = readFileSync(join(root, 'dist', 'contact', 'index.html'), 'utf8');
+  assert.match(contact, /data-submit-form="contact" data-ajax-action="\/api\/submit-form" action="\/api\/submit-form"/);
+  assert.ok(existsSync(join(root, 'dist', 'hero-aaditya.webp')));
+  assert.ok(existsSync(join(root, 'dist', 'about-portrait-orange.png')));
+});
+
+test('selected-work keeps one fixed portrait for every accordion item', () => {
+  const home = readFileSync(join(__dirname, '..', 'dist', 'index.html'), 'utf8');
+  const client = readFileSync(join(__dirname, '..', 'dist', 'site.js'), 'utf8');
+  assert.match(home, /class="st-study-preview"[^>]*>[\s\S]*<img src="\/hero-aaditya\.webp"[^>]*data-study-preview-image/);
+  assert.doesNotMatch(home, /data-study-image=/);
+  assert.doesNotMatch(client, /studyPreviewImage\.src\s*=/);
 });
