@@ -13,6 +13,19 @@ A static, responsive portfolio and business website for Aaditya. The site includ
 - Alternatively, run `node server.mjs` for a foreground preview session.
 - Review the local preview before committing or pushing website changes to GitHub.
 
+## Publish a blog article with Codex
+
+The three existing articles remain in `build.mjs`. New articles use two files in `content/blog/`: `<slug>.json` for metadata and `<slug>.html` for the article body. Ask Codex to create both files, review the factual claims, and build the site. This uses the current HTML article format and needs no CMS or extra package.
+
+1. Choose a unique lowercase slug, such as `practical-email-planning`. Keep the JSON and HTML filenames identical to the slug. Existing article URLs must remain unchanged.
+2. Copy an approved image into `dist/images/blog/`. Use an image you own or may publish; the JSON `image` value must be its root-relative path. Provide accurate alternative text.
+3. Create `content/blog/<slug>.json` with `status` set to `draft` while writing. Required fields are `slug`, `title`, `author`, `publishedAt` (YYYY-MM-DD), `image`, `imageAlt`, `description`, `category`, `seoTitle`, and `metaDescription`. The optional `canonical` must equal `https://www.aadityadahal1.com.np/blog/<slug>/` if supplied. Record the actual publication date; do not guess it.
+4. Write the body in `content/blog/<slug>.html` using semantic `<h2>`, `<h3>`, `<p>`, `<ul>`, and `<ol>` elements. The template supplies the `<h1>`, author/date line, featured image, navigation, and consultation link. Check every external link and claim before publishing. Content is trusted repository HTML, so do not add scripts or untrusted embeds.
+5. Set `status` to `published` only when the article and image are ready. Run `npm run build`, inspect `/blog/` and `/blog/<slug>/` locally, and check `dist/sitemap.xml`. The build automatically adds published articles to the listing, category filters, related articles, individual routes, SEO metadata, and sitemap. Drafts generate no public article route and never enter the sitemap. Changing a published article back to `draft` removes its generated route on the next build.
+6. Run `npm test`, review the generated files, commit, and push the approved article. Rebuild after every metadata or article edit.
+
+If there are no published articles, the listing shows a branded empty message. New article metadata and HTML are validated during the build; an invalid published entry stops the build instead of silently producing a broken page.
+
 ## Form delivery
 
 The Contact and Free Consultation forms post to the same-origin Vercel Function at `/api/submit-form`. The function validates the request and sends email through Resend. The browser displays success only after Resend returns an accepted email ID.

@@ -1,5 +1,7 @@
 import { studioHomepage } from './studio-home.mjs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { resolve, sep } from 'node:path';
 
 const out = new URL('./dist/', import.meta.url);
 const siteOrigin = 'https://www.aadityadahal1.com.np';
@@ -175,7 +177,7 @@ function page({title,description,active='/',body,canonical='',ogImage='',ogType=
   const canonicalMarkup = canonical ? `<link rel="canonical" href="${canonical}">` : '';
   const imageMarkup = ogImage ? `<meta property="og:image" content="${ogImage}"><meta name="twitter:card" content="summary_large_image">` : '';
   const readingProgress = bodyClassExtra.includes('page-blog-article') ? '<div class="article-reading-progress" data-reading-progress aria-hidden="true"><span></span></div>' : '';
-  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101211"><meta name="description" content="${description}"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}">${imageMarkup}${canonicalMarkup}${headExtra}<title>${title}</title><script>try{const savedTheme=localStorage.getItem('aaditya-theme-v2');const theme=savedTheme==='dark'||savedTheme==='light'?savedTheme:savedTheme==='mixed'?'light':'dark';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101211':'#F7F9FC'}catch{document.documentElement.dataset.theme='dark'}</script><link rel="icon" type="image/png" href="/aaditya-logo.png"><link rel="stylesheet" href="/style.css?v=20261204-labels"><link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities"><script src="/site.js?v=20261201-fixed-portrait-preview" defer></script><script src="/analytics.js?v=20261204-ga4-consent" defer></script></head><body class="${bodyClass}${bodyClassExtra ? ` ${bodyClassExtra}` : ''}">${header(active)}${readingProgress}<main id="main">${body}</main>${footer()}</body></html>`
+  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101211"><meta name="description" content="${description}"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}">${imageMarkup}${canonicalMarkup}${headExtra}<title>${title}</title><script>try{const savedTheme=localStorage.getItem('aaditya-theme-v2');const theme=savedTheme==='dark'||savedTheme==='light'?savedTheme:savedTheme==='mixed'?'light':'dark';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101211':'#F7F9FC'}catch{document.documentElement.dataset.theme='dark'}</script><link rel="icon" type="image/png" href="/aaditya-logo.png"><link rel="stylesheet" href="/style.css?v=20261204-labels"><link rel="stylesheet" href="/studio-home.css?v=20261207-blog"><script src="/site.js?v=20261201-fixed-portrait-preview" defer></script><script src="/analytics.js?v=20261204-ga4-consent" defer></script></head><body class="${bodyClass}${bodyClassExtra ? ` ${bodyClassExtra}` : ''}">${header(active)}${readingProgress}<main id="main">${body}</main>${footer()}</body></html>`
     .replace(/class="([^"]*)" href="\/consultation\/"/g, 'class="$1 consultation-action" href="/consultation/"')
     .replaceAll('href="/consultation/"', 'href="/consultation/" data-conversion="consultation-intent"')
     .replaceAll('class="button button-primary" href="#booking"', 'class="button button-primary consultation-action" href="#booking"')
@@ -315,6 +317,8 @@ const servicePages = servicesData.map(service => [
 
 const facebookAdsArticle = {
   slug:'why-facebook-ads-may-not-be-getting-results',
+  author:'Aaditya Dahal',
+  publishedAt:'2026-10-30',
   title:'Why Your Facebook Ads May Not Be Getting Results',
   description:'A practical guide to diagnosing Facebook and Instagram ads that receive impressions or clicks but do not generate enough meaningful business results.',
   category:'PAID ADVERTISING',
@@ -325,6 +329,8 @@ const facebookAdsArticle = {
 
 const aiMarketingArticle = {
   slug:'how-small-businesses-can-use-ai-in-digital-marketing',
+  author:'Aaditya Dahal',
+  publishedAt:'2026-10-30',
   title:'How Small Businesses Can Use AI in Digital Marketing',
   description:'Six practical, responsible ways small businesses can use AI to support research, content, email, advertising, SEO, and marketing analysis.',
   category:'AI & DIGITAL MARKETING',
@@ -335,6 +341,8 @@ const aiMarketingArticle = {
 
 const strategyArticle = {
   slug:'simple-digital-marketing-strategy-small-business',
+  author:'Aaditya Dahal',
+  publishedAt:'2026-10-30',
   title:'How to Create a Simple Digital Marketing Strategy for Your Small Business',
   description:'A practical seven-step guide to setting goals, understanding customers, choosing channels, planning a budget, and measuring small-business marketing.',
   category:'DIGITAL MARKETING STRATEGY',
@@ -355,25 +363,58 @@ function strategyThumbnail({className='',eager=false }={}) {
   return `<picture class="blog-thumbnail-picture ${className}"><source type="image/webp" srcset="/images/blog/simple-digital-marketing-strategy-640.webp 640w, /images/blog/simple-digital-marketing-strategy-960.webp 960w, /images/blog/simple-digital-marketing-strategy-1440.webp 1440w" sizes="(max-width:700px) calc(100vw - 2rem), (max-width:1000px) 90vw, 1200px"><img src="/images/blog/simple-digital-marketing-strategy-fallback.jpg" width="1440" height="810" alt="${strategyArticle.imageAlt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''}></picture>`;
 }
 
-const publishedArticles = [strategyArticle, aiMarketingArticle, facebookAdsArticle];
+const escapeHtml = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const blogContentDirectory = new URL('./content/blog/', import.meta.url);
+async function loadNewBlogArticles(directory = blogContentDirectory) {
+  let files;
+  try { files = (await readdir(directory)).filter(file => file.endsWith('.json')).sort(); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+  const articles = [];
+  for (const file of files) {
+    const article = JSON.parse(await readFile(new URL(file, directory), 'utf8'));
+    if (!['draft', 'published'].includes(article.status)) throw new Error(`${file}: status must be draft or published`);
+    if (article.status === 'draft') continue;
+    const slug = file.slice(0, -5);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || article.slug !== slug) throw new Error(`${file}: slug must match filename and use lowercase words`);
+    for (const field of ['title','author','publishedAt','image','imageAlt','description','category','seoTitle','metaDescription']) {
+      if (typeof article[field] !== 'string' || !article[field].trim()) throw new Error(`${file}: missing ${field}`);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(article.publishedAt) || Number.isNaN(Date.parse(`${article.publishedAt}T00:00:00Z`)) || new Date(`${article.publishedAt}T00:00:00Z`).toISOString().slice(0,10) !== article.publishedAt) throw new Error(`${file}: invalid publishedAt`);
+    if (!/^\/images\/blog\/[a-z0-9_-]+\.(?:webp|jpg|png)$/.test(article.image)) throw new Error(`${file}: image must be in /images/blog/`);
+    await access(new URL(`./dist${article.image}`, import.meta.url));
+    article.content = (await readFile(new URL(`${slug}.html`, directory), 'utf8')).trim();
+    if (!article.content) throw new Error(`${file}: article HTML is empty`);
+    article.readingTime = 'Read article';
+    articles.push(article);
+  }
+  return articles;
+}
+const fileArticles = await loadNewBlogArticles();
+const publishedArticles = [...fileArticles, strategyArticle, aiMarketingArticle, facebookAdsArticle].sort((a,b) => b.publishedAt.localeCompare(a.publishedAt));
+if (new Set(publishedArticles.map(article => article.slug)).size !== publishedArticles.length) throw new Error('Duplicate published blog slug');
+if (new Set(publishedArticles.map(article => article.seoTitle || `${article.title} | Aaditya Creatives`)).size !== publishedArticles.length) throw new Error('Duplicate published blog SEO title');
+if (new Set(publishedArticles.map(article => article.metaDescription || article.description)).size !== publishedArticles.length) throw new Error('Duplicate published blog meta description');
 
 function articleThumbnail(article, options={}) {
   if (article.slug === strategyArticle.slug) return strategyThumbnail(options);
   if (article.slug === aiMarketingArticle.slug) return aiMarketingThumbnail(options);
-  return blogThumbnail(options);
+  if (article.slug === facebookAdsArticle.slug) return blogThumbnail(options);
+  return `<picture class="blog-thumbnail-picture ${escapeHtml(options.className || '')}"><img src="${escapeHtml(article.image)}" width="1440" height="810" alt="${escapeHtml(article.imageAlt)}" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async"${options.eager ? ' fetchpriority="high"' : ''}></picture>`;
 }
 
 function articleCard(article, {featured=false, related=false}={}) {
   const classes = related ? 'related-article-card' : `editorial-article-card${featured ? ' is-featured' : ''}`;
-  return `<article class="${classes}" data-blog-article data-category="${article.category}" data-article-slug="${article.slug}" data-reveal-card>${articleThumbnail(article,{className:related ? 'related-article-image' : 'editorial-card-image',eager:featured})}<div class="${related ? 'related-article-copy' : 'editorial-card-copy'}"><span class="article-card-meta"><span>${article.category}</span><span data-reading-time="${article.slug}">${article.readingTime}</span></span><h3><a href="/blog/${article.slug}/">${article.title}</a></h3><p>${article.description}</p><a class="blog-read-link" href="/blog/${article.slug}/" aria-label="Read ${article.title}">Read Article <span aria-hidden="true">↗</span></a></div></article>`;
+  return `<article class="${classes}" data-blog-article data-category="${escapeHtml(article.category)}" data-article-slug="${article.slug}" data-reveal-card>${articleThumbnail(article,{className:related ? 'related-article-image' : 'editorial-card-image',eager:featured})}<div class="${related ? 'related-article-copy' : 'editorial-card-copy'}"><span class="article-card-meta"><span>${escapeHtml(article.category)}</span><time datetime="${article.publishedAt}">${formatArticleDate(article.publishedAt)}</time><span data-reading-time="${article.slug}">${escapeHtml(article.readingTime)}</span></span><h3><a href="/blog/${article.slug}/">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.description)}</p><a class="blog-read-link" href="/blog/${article.slug}/" aria-label="Read ${escapeHtml(article.title)}">Read Article <span aria-hidden="true">↗</span></a></div></article>`;
 }
+
+function formatArticleDate(date) { return new Intl.DateTimeFormat('en', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(`${date}T00:00:00Z`)); }
 
 function relatedArticles(currentSlug) {
   return `<section class="article-related" aria-labelledby="related-articles-title"><div class="article-related-head"><span class="eyebrow">KEEP LEARNING</span><h2 id="related-articles-title">Related Articles</h2></div><div class="related-article-grid">${publishedArticles.filter(article=>article.slug !== currentSlug).map(article=>articleCard(article,{related:true})).join('')}</div></section>`;
 }
 
 function articleBreadcrumb(article) {
-  return `<nav class="article-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${article.category}</span></nav>`;
+  return `<nav class="article-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(article.category)}</span></nav>`;
 }
 
 function articleSidebar() {
@@ -384,12 +425,20 @@ function articleBackToTop() {
   return `<button class="article-back-to-top" type="button" data-back-to-top aria-label="Back to top"><span aria-hidden="true">↑</span><span>Top</span></button>`;
 }
 
+function blogDirectoryContent(articles) {
+  if (!articles.length) return '<p class="blog-empty-state">No articles are published yet. Please check back for new insights.</p>';
+  const categoryLabels = { [strategyArticle.category]:'Business Growth' };
+  const filters = [...new Set(articles.map(article => article.category))].map(category => `<button type="button" data-blog-filter="${escapeHtml(category)}" aria-pressed="false">${escapeHtml(categoryLabels[category] || category)}</button>`).join('');
+  const remaining = articles.slice(1);
+  return `<div class="blog-filter" role="group" aria-label="Filter articles by category"><button type="button" class="is-active" data-blog-filter="all" aria-pressed="true">All Articles</button>${filters}</div><p class="sr-only" data-blog-filter-status aria-live="polite">Showing all ${articles.length} articles.</p><div class="blog-featured" data-blog-list>${articleCard(articles[0],{featured:true})}</div>${remaining.length ? `<div class="blog-card-grid" data-blog-list>${remaining.map(article=>articleCard(article)).join('')}</div>` : ''}<p class="blog-empty-state" data-blog-empty hidden>No articles are available in this category yet.</p>`;
+}
+
 const blog = page({
   title:'Blog | Aaditya Creatives',
   description:'Simple insights about AI, digital marketing, and business growth to help business owners make better marketing decisions.',
   active:'/blog/',
   body:`<section class="blog-editorial-hero"><div class="shell"><span class="eyebrow"><span class="eyebrow-line"></span> BLOG / INSIGHTS</span><h1>Ideas That Help Your <em>Business Grow.</em></h1><p>Explore practical guides, marketing strategies, and AI-powered insights designed to help small businesses make better digital marketing decisions.</p></div></section>
-  <section class="blog-directory"><div class="shell"><div class="blog-directory-head"><div><span class="eyebrow">LATEST ARTICLES</span><h2>Practical guidance for <em>better decisions.</em></h2></div><p>Clear explanations, responsible AI guidance, and useful marketing frameworks for small-business owners.</p></div><div class="blog-filter" role="group" aria-label="Filter articles by category"><button type="button" class="is-active" data-blog-filter="all" aria-pressed="true">All Articles</button><button type="button" data-blog-filter="${aiMarketingArticle.category}" aria-pressed="false">AI &amp; Digital Marketing</button><button type="button" data-blog-filter="${facebookAdsArticle.category}" aria-pressed="false">Paid Advertising</button><button type="button" data-blog-filter="${strategyArticle.category}" aria-pressed="false">Business Growth</button></div><p class="sr-only" data-blog-filter-status aria-live="polite">Showing all 3 articles.</p><div class="blog-featured" data-blog-list>${articleCard(strategyArticle,{featured:true})}</div><div class="blog-card-grid" data-blog-list>${articleCard(aiMarketingArticle)}${articleCard(facebookAdsArticle)}</div><p class="blog-empty-state" data-blog-empty hidden>No articles are available in this category yet.</p></div></section>
+  <section class="blog-directory"><div class="shell"><div class="blog-directory-head"><div><span class="eyebrow">LATEST ARTICLES</span><h2>Practical guidance for <em>better decisions.</em></h2></div><p>Clear explanations, responsible AI guidance, and useful marketing frameworks for small-business owners.</p></div>${blogDirectoryContent(publishedArticles)}</div></section>
   ${cta('Reading About Marketing Is a Good Start.', 'Understanding how it applies to your specific business is even more valuable. Book a free consultation and get a customized digital marketing plan based on your business, goals, and current situation.')}`
 });
 
@@ -398,8 +447,9 @@ const facebookAdsStructuredData = JSON.stringify({
   '@type':'BlogPosting',
   headline:facebookAdsArticle.title,
   description:facebookAdsArticle.description,
-  image:`https://aadityadahal1.com.np${facebookAdsArticle.image}`,
+  image:`${siteOrigin}${facebookAdsArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
+  datePublished:facebookAdsArticle.publishedAt,
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
   mainEntityOfPage:`${siteOrigin}/blog/${facebookAdsArticle.slug}/`
 }).replaceAll('<','\\u003c');
@@ -409,11 +459,11 @@ const facebookAdsArticlePage = page({
   description:facebookAdsArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${facebookAdsArticle.slug}/`,
-  ogImage:`https://aadityadahal1.com.np${facebookAdsArticle.image}`,
+  ogImage:`${siteOrigin}${facebookAdsArticle.image}`,
   ogType:'article',
-  headExtra:`<meta name="keywords" content="Facebook Ads, Meta Ads, paid advertising, ad performance, lead generation, campaign audit"><script type="application/ld+json">${facebookAdsStructuredData}</script>`,
+  headExtra:`<meta property="article:published_time" content="${facebookAdsArticle.publishedAt}"><meta name="keywords" content="Facebook Ads, Meta Ads, paid advertising, ad performance, lead generation, campaign audit"><script type="application/ld+json">${facebookAdsStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article" data-article-root data-article-slug="${facebookAdsArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(facebookAdsArticle)}<span class="eyebrow">${facebookAdsArticle.category}</span><h1>${facebookAdsArticle.title}</h1><p class="article-deck">A practical guide to finding where an advertising campaign is losing momentum—and deciding what to investigate before increasing the budget or rebuilding everything.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${facebookAdsArticle.readingTime}</span></div></div>${blogThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  body:`<article class="blog-article" data-article-root data-article-slug="${facebookAdsArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(facebookAdsArticle)}<span class="eyebrow">${facebookAdsArticle.category}</span><h1>${facebookAdsArticle.title}</h1><p class="article-deck">A practical guide to finding where an advertising campaign is losing momentum—and deciding what to investigate before increasing the budget or rebuilding everything.</p><div class="article-meta"><span>By Aaditya Dahal</span><time datetime="${facebookAdsArticle.publishedAt}">${formatArticleDate(facebookAdsArticle.publishedAt)}</time><span data-current-reading-time>${facebookAdsArticle.readingTime}</span></div></div>${blogThumbnail({className:'article-hero-image',eager:true})}</div></header>
   <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">You launch a Facebook or Instagram campaign, watch the impressions and clicks arrive, and wait for enquiries or sales. A few days later, the advertising account shows activity—but the business results you expected are missing. It is tempting to increase the budget, change the audience, or replace the creative immediately.</p>
   <p>That reaction is understandable, but advertising performance rarely depends on one setting. The campaign objective, offer, audience, creative, landing page, tracking, budget, and follow-up process all form one customer journey. A weakness at any stage can reduce the value of the stages before it.</p>
@@ -532,8 +582,9 @@ const aiMarketingStructuredData = JSON.stringify({
   '@type':'BlogPosting',
   headline:aiMarketingArticle.title,
   description:aiMarketingArticle.description,
-  image:`https://aadityadahal1.com.np${aiMarketingArticle.image}`,
+  image:`${siteOrigin}${aiMarketingArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
+  datePublished:aiMarketingArticle.publishedAt,
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
   mainEntityOfPage:`${siteOrigin}/blog/${aiMarketingArticle.slug}/`
 }).replaceAll('<','\\u003c');
@@ -543,11 +594,11 @@ const aiMarketingArticlePage = page({
   description:aiMarketingArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${aiMarketingArticle.slug}/`,
-  ogImage:`https://aadityadahal1.com.np${aiMarketingArticle.image}`,
+  ogImage:`${siteOrigin}${aiMarketingArticle.image}`,
   ogType:'article',
-  headExtra:`<meta name="keywords" content="AI in digital marketing for small businesses, AI marketing tools, social media planning, content creation, customer research"><script type="application/ld+json">${aiMarketingStructuredData}</script>`,
+  headExtra:`<meta property="article:published_time" content="${aiMarketingArticle.publishedAt}"><meta name="keywords" content="AI in digital marketing for small businesses, AI marketing tools, social media planning, content creation, customer research"><script type="application/ld+json">${aiMarketingStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article" data-article-root data-article-slug="${aiMarketingArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(aiMarketingArticle)}<span class="eyebrow">${aiMarketingArticle.category}</span><h1>${aiMarketingArticle.title}</h1><p class="article-deck">A practical guide to using AI for research, planning, content, email, websites, and analysis—without replacing human judgment or exposing sensitive information.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${aiMarketingArticle.readingTime}</span></div></div>${aiMarketingThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  body:`<article class="blog-article" data-article-root data-article-slug="${aiMarketingArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(aiMarketingArticle)}<span class="eyebrow">${aiMarketingArticle.category}</span><h1>${aiMarketingArticle.title}</h1><p class="article-deck">A practical guide to using AI for research, planning, content, email, websites, and analysis—without replacing human judgment or exposing sensitive information.</p><div class="article-meta"><span>By Aaditya Dahal</span><time datetime="${aiMarketingArticle.publishedAt}">${formatArticleDate(aiMarketingArticle.publishedAt)}</time><span data-current-reading-time>${aiMarketingArticle.readingTime}</span></div></div>${aiMarketingThumbnail({className:'article-hero-image',eager:true})}</div></header>
   <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">Small-business marketing often has to happen between customer work, administration, sales, and everyday operations. Researching an audience, planning content, writing emails, creating advertisements, and reviewing performance all require time that may not be available.</p>
   <p>AI can support parts of that workload. It can organize notes, suggest starting points, create first drafts, and help a business owner ask better questions about marketing data. It cannot automatically understand every customer, create a complete strategy, verify every fact, or guarantee sales.</p>
@@ -631,8 +682,9 @@ const strategyStructuredData = JSON.stringify({
   '@type':'BlogPosting',
   headline:strategyArticle.title,
   description:strategyArticle.description,
-  image:`https://aadityadahal1.com.np${strategyArticle.image}`,
+  image:`${siteOrigin}${strategyArticle.image}`,
   author:{'@type':'Person',name:'Aaditya Dahal'},
+  datePublished:strategyArticle.publishedAt,
   publisher:{'@type':'Organization',name:'Aaditya Creatives'},
   mainEntityOfPage:`${siteOrigin}/blog/${strategyArticle.slug}/`
 }).replaceAll('<','\\u003c');
@@ -642,11 +694,11 @@ const strategyArticlePage = page({
   description:strategyArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${strategyArticle.slug}/`,
-  ogImage:`https://aadityadahal1.com.np${strategyArticle.image}`,
+  ogImage:`${siteOrigin}${strategyArticle.image}`,
   ogType:'article',
-  headExtra:`<meta name="keywords" content="digital marketing strategy for small businesses, marketing plan, target audience, digital marketing channels, marketing budget, marketing goals"><script type="application/ld+json">${strategyStructuredData}</script>`,
+  headExtra:`<meta property="article:published_time" content="${strategyArticle.publishedAt}"><meta name="keywords" content="digital marketing strategy for small businesses, marketing plan, target audience, digital marketing channels, marketing budget, marketing goals"><script type="application/ld+json">${strategyStructuredData}</script>`,
   bodyClassExtra:'page-blog-article',
-  body:`<article class="blog-article" data-article-root data-article-slug="${strategyArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(strategyArticle)}<span class="eyebrow">${strategyArticle.category}</span><h1>${strategyArticle.title}</h1><p class="article-deck">A practical seven-step framework for deciding what to prioritize, how to use a limited budget, and how to learn from real customer and performance evidence.</p><div class="article-meta"><span>By Aaditya Dahal</span><span data-current-reading-time>${strategyArticle.readingTime}</span></div></div>${strategyThumbnail({className:'article-hero-image',eager:true})}</div></header>
+  body:`<article class="blog-article" data-article-root data-article-slug="${strategyArticle.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(strategyArticle)}<span class="eyebrow">${strategyArticle.category}</span><h1>${strategyArticle.title}</h1><p class="article-deck">A practical seven-step framework for deciding what to prioritize, how to use a limited budget, and how to learn from real customer and performance evidence.</p><div class="article-meta"><span>By Aaditya Dahal</span><time datetime="${strategyArticle.publishedAt}">${formatArticleDate(strategyArticle.publishedAt)}</time><span data-current-reading-time>${strategyArticle.readingTime}</span></div></div>${strategyThumbnail({className:'article-hero-image',eager:true})}</div></header>
   <div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>
   <p class="article-intro">A small business can spend weeks posting on social media, updating its website, trying advertisements, and testing new tools without knowing whether those activities support the same goal. The problem is not always a lack of effort. It is often a lack of direction.</p>
   <p>A simple digital marketing strategy connects the business goal, customer, offer, message, channels, budget, activities, and measurement. It helps a business decide what deserves attention now—and what can wait.</p>
@@ -766,9 +818,27 @@ async function writeRedirect(route, destination) {
   await mkdir(directory, {recursive:true});
   await writeFile(new URL('index.html', directory), redirectPage(destination));
 }
+function fileArticlePage(article) {
+  const canonical = `${siteOrigin}/blog/${article.slug}/`;
+  if (article.canonical && article.canonical !== canonical) throw new Error(`${article.slug}: canonical must match its public URL`);
+  const schema = JSON.stringify({
+    '@context':'https://schema.org', '@type':'BlogPosting', headline:article.title,
+    description:article.metaDescription, image:`${siteOrigin}${article.image}`,
+    author:{'@type':'Person',name:article.author}, publisher:{'@type':'Organization',name:'Aaditya Creatives'},
+    datePublished:article.publishedAt, mainEntityOfPage:canonical
+  }).replaceAll('<','\\u003c');
+  return page({
+    title:escapeHtml(article.seoTitle), description:escapeHtml(article.metaDescription), active:'/blog/',
+    canonical, ogImage:`${siteOrigin}${article.image}`, ogType:'article',
+    headExtra:`<meta property="article:published_time" content="${article.publishedAt}"><script type="application/ld+json">${schema}</script>`,
+    bodyClassExtra:'page-blog-article',
+    body:`<article class="blog-article" data-article-root data-article-slug="${article.slug}"><header class="article-hero"><div class="shell article-hero-grid"><div class="article-hero-copy">${articleBreadcrumb(article)}<span class="eyebrow">${escapeHtml(article.category)}</span><h1>${escapeHtml(article.title)}</h1><p class="article-deck">${escapeHtml(article.description)}</p><div class="article-meta"><span>By ${escapeHtml(article.author)}</span><time datetime="${article.publishedAt}">${formatArticleDate(article.publishedAt)}</time><span data-current-reading-time>${article.readingTime}</span></div></div>${articleThumbnail(article,{className:'article-hero-image',eager:true})}</div></header><div class="shell article-layout">${articleSidebar()}<div class="article-content" data-article-content>${article.content}<p class="article-back-bottom"><a href="/blog/">← Return to all articles</a></p></div></div>${relatedArticles(article.slug)}${articleBackToTop()}</article>`
+  });
+}
 const routes = [
   ['', home], ['about', about], ['services', services],
   ['blog', blog], [`blog/${strategyArticle.slug}`, strategyArticlePage], [`blog/${aiMarketingArticle.slug}`, aiMarketingArticlePage], [`blog/${facebookAdsArticle.slug}`, facebookAdsArticlePage], ['contact', contact], ['consultation', consultation], ['thank-you', thankYou], ['privacy', privacy], ['terms', terms],
+  ...fileArticles.map(article => [`blog/${article.slug}`, fileArticlePage(article)]),
   ...servicePages
 ];
 
@@ -831,6 +901,17 @@ await Promise.all([
   rm(new URL('services/lead-generation/', out), {recursive:true, force:true}),
   rm(new URL('projects/', out), {recursive:true, force:true})
 ]);
+const blogOutputDirectory = new URL('blog/', out);
+await mkdir(blogOutputDirectory, {recursive:true});
+const blogOutputPath = resolve(fileURLToPath(blogOutputDirectory));
+const activeBlogSlugs = new Set(publishedArticles.map(article => article.slug));
+for (const entry of await readdir(blogOutputDirectory, {withFileTypes:true})) {
+  if (!entry.isDirectory() || activeBlogSlugs.has(entry.name)) continue;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name)) throw new Error(`Unexpected blog route directory: ${entry.name}`);
+  const staleRoutePath = resolve(blogOutputPath, entry.name);
+  if (!staleRoutePath.startsWith(`${blogOutputPath}${sep}`)) throw new Error('Refusing to remove a blog route outside dist/blog');
+  await rm(staleRoutePath, {recursive:true, force:true});
+}
 await Promise.all(hydratedRoutes.map(([route, html]) => writeRoute(route, html)));
 await writeFile(new URL('sitemap.xml', out), sitemap);
 await writeFile(new URL('_redirects', out), [
@@ -854,3 +935,4 @@ await Promise.all([
   writeRedirect('projects', '/#selected-work')
 ]);
 console.log(`Built ${routes.length} English pages and legacy redirects`);
+export { blogDirectoryContent, loadNewBlogArticles };
