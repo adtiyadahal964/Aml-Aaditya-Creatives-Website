@@ -252,8 +252,8 @@ function otherServiceCards(selectedSlug) {
 }
 
 const home = page({
-  title: 'Aaditya Dahal — AI & Digital Marketing | Aaditya Creatives',
-  description: 'Explore my approach to AI, digital marketing, and practical decisions for small businesses.',
+  title: 'Digital Marketing Expert in Nepal | Aaditya Creatives',
+  description: 'Aaditya Dahal at Aaditya Creatives helps small and medium business owners across Nepal, especially Kathmandu Valley, grow with AI-integrated digital marketing.',
   body: studioHomepage(servicesData, serviceMedia),
   headExtra: '<link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities">',
   bodyClassExtra: 'studio'
