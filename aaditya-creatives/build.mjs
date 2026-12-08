@@ -5,6 +5,14 @@ import { resolve, sep } from 'node:path';
 
 const out = new URL('./dist/', import.meta.url);
 const siteOrigin = 'https://www.aadityadahal1.com.np';
+const identityStructuredData = JSON.stringify({
+  '@context':'https://schema.org',
+  '@graph':[
+    {'@type':'Person','@id':`${siteOrigin}/#aaditya-dahal`,name:'Aaditya Dahal',url:`${siteOrigin}/`,jobTitle:'AI-Powered Digital Marketer and Digital Marketing Consultant',description:'Aaditya Dahal is the person behind Aaditya Creatives, developing practical AI-integrated digital marketing and consulting for businesses.',image:`${siteOrigin}/about-portrait-orange.png`,worksFor:{'@id':`${siteOrigin}/#aaditya-creatives`},sameAs:['https://www.linkedin.com/in/aadityadahal/','https://www.instagram.com/aaditya_creatives1/','https://www.facebook.com/aditya.dahal.984','https://www.youtube.com/@Aditya16362']},
+    {'@type':'ProfessionalService','@id':`${siteOrigin}/#aaditya-creatives`,name:'Aaditya Creatives',url:`${siteOrigin}/`,description:'AI-integrated digital marketing services and consulting for small and medium-sized businesses in Nepal, including Kathmandu Valley.',founder:{'@id':`${siteOrigin}/#aaditya-dahal`},areaServed:[{'@type':'Country','name':'Nepal'},{'@type':'Place','name':'Kathmandu Valley'}],sameAs:['https://www.linkedin.com/in/aadityadahal/','https://www.instagram.com/aaditya_creatives1/','https://www.facebook.com/aditya.dahal.984','https://www.youtube.com/@Aditya16362']},
+    {'@type':'WebSite','@id':`${siteOrigin}/#website`,url:`${siteOrigin}/`,name:'Aaditya Creatives',publisher:{'@id':`${siteOrigin}/#aaditya-creatives`},about:{'@id':`${siteOrigin}/#aaditya-dahal`}}
+  ]
+}).replaceAll('<','\\u003c');
 await mkdir(out, { recursive: true });
 
 const nav = [
@@ -31,7 +39,13 @@ const serviceSummaryCopy = {
     intro:'Reach potential customers through focused paid campaigns built around your audience, offer, campaign goal, and available budget.',
     what:'Paid advertising places focused advertisements in front of selected online audiences, including suitable campaigns on Facebook and Instagram.',
     help:'It can help your business reach relevant people, promote an offer, generate interest, and understand which audiences and messages respond more effectively.',
-    purpose:'The purpose is to create advertising campaigns with a clear objective, audience, message, creative direction, and next step.'
+    purpose:'The purpose is to create advertising campaigns with a clear objective, audience, message, creative direction, and next step.',
+    detailWhat:'Facebook Ads management connects campaign objectives with audiences, ad creative, offers, and relevant landing pages or lead forms. Campaigns may support enquiries, awareness, leads, or sales depending on the business goal.',
+    detailHelp:'For businesses in Nepal, Facebook and Instagram campaigns can be planned around relevant audiences and a practical budget. Performance should be reviewed using suitable measures such as qualified enquiries, cost per result, and landing-page actions; outcomes are not guaranteed.',
+    process:['Agree the objective, audience, offer, budget, and measurement approach.','Plan campaign structure, creative messages, and the landing page or lead form.','Review campaign evidence and adjust focused elements where useful.'],
+    suitable:['Small and medium businesses considering Facebook or Instagram advertising','Businesses with a clear offer and a workable enquiry process','Owners who want a structured approach to campaign planning'],
+    benefits:['Clearer connection between campaign goals and creative','A more relevant destination for ad traffic','Practical review of campaign performance'],
+    faqs:[['How do Facebook Ads help small businesses?','They can help a business reach selected audiences and test a relevant offer. Results depend on the offer, audience, creative, budget, destination, and follow-up.'],['What is Facebook Ads management?','It is the planning, setup, monitoring, and review of campaigns, including objectives, audiences, creatives, budget, and destinations.'],['Are Facebook Ads suitable for small businesses in Nepal?','They may be suitable when the intended audience uses the platform and the business can respond to enquiries and fund a considered test.'],['What is the difference between Facebook Ads and boosted posts?','Boosting promotes an existing post with simplified controls. Ads Manager offers more campaign objectives, audience options, placements, and reporting.'],['What is needed before a campaign starts?','A clear goal, audience, offer, budget, creative materials, landing page or lead form, and a way to review enquiries.'],['Can Meta Ads generate enquiries?','Lead campaigns can invite people to submit a form or visit a page. Lead quality and volume vary, so follow-up and measurement matter.']]
   },
   'content-marketing': {
     intro:'Create useful content that explains your value, answers customer questions, and keeps your business visible to the right audience.',
@@ -55,7 +69,13 @@ const serviceSummaryCopy = {
     intro:'Improve how clearly search engines and potential customers understand the content, structure, and purpose of your website.',
     what:'SEO improves website content, headings, metadata, internal links, and technical basics so search engines can understand the site more effectively.',
     help:'It can make important pages easier to discover and connect website content with the topics potential customers search for.',
-    purpose:'The purpose is to create a stronger foundation for long-term search visibility without promising specific rankings or traffic.'
+    purpose:'The purpose is to create a stronger foundation for long-term search visibility without promising specific rankings or traffic.',
+    detailWhat:'SEO services can include keyword research and mapping, page titles and descriptions, headings, useful content, descriptive image alt text, internal links, crawlability, indexability, canonical URLs, XML sitemaps, robots.txt, structured data, mobile usability, and performance considerations.',
+    detailHelp:'For Nepal businesses, local SEO can improve the clarity of location-relevant service information and business details. Where applicable and authorized, support may include recommendations for a Google Business Profile. No address or ranking is assumed, and search visibility takes time.',
+    process:['Review key pages, customer search topics, and available Search Console information.','Map relevant phrases to pages and prioritize on-page, local, and technical improvements.','Implement or document changes and review impressions, clicks, queries, and page performance over time.'],
+    suitable:['Small businesses improving organic discovery in Nepal','Businesses needing clearer service pages or local search information','Owners seeking practical on-page SEO and technical recommendations'],
+    benefits:['More relevant page topics and metadata','Clearer connections between service pages and customer searches','An actionable foundation for continued SEO improvement'],
+    faqs:[['What are SEO services?','SEO services improve page content, structure, and technical accessibility so people and search engines can better understand a website.'],['Why does a small business need SEO?','Useful SEO can help potential customers discover relevant pages through organic search. It does not guarantee rankings or enquiries.'],['How does local SEO help businesses in Nepal?','Local SEO organizes location-relevant service information and accurate business details so nearby searchers can understand what a business offers.'],['What is the difference between on-page and technical SEO?','On-page SEO improves content and page elements. Technical SEO addresses crawlability, indexability, canonicalization, structured data, mobile usability, and related site foundations.'],['How long does SEO take to show progress?','Timing varies with competition, site condition, content, and search demand. Search performance should be reviewed over time.'],['What does an SEO consultant do?','An SEO consultant reviews a website and search goals, prioritizes improvements, and may implement or guide changes within the agreed scope.'],['Can SEO help a small business generate enquiries?','Relevant organic visits may lead to enquiries when pages answer customer needs and provide a clear next step; no specific outcome is guaranteed.']]
   }
 };
 
@@ -69,8 +89,8 @@ const serviceDetailExtras = {
     faqs:[['Do I need experience with AI tools?','No. The recommendations can start with simple tools and workflows that match your current confidence and resources.'],['Will AI create all of my marketing?','No. AI can support selected tasks, while your knowledge, review, brand voice, and business decisions remain central.'],['Can the approach work with my existing tools?','Where practical, the plan can build around tools you already use so the workflow remains manageable.']]
   },
   'paid-advertising': {
-    detailWhat:'Paid advertising connects a defined audience with a focused message and a useful destination. Before a campaign is prepared, the business goal, offer, budget, platform, creative requirements, and next visitor action should be clear. Facebook and Instagram may be suitable when their audience and formats match the campaign.',
-    detailHelp:'Planning the campaign as one connected journey makes it easier to review. The advertisement, landing page, contact method, and follow-up should support the same promise. Results are monitored as evidence for future decisions rather than treated as a guarantee.',
+    detailWhat:'Meta Ads services connect a defined audience with a focused message and a useful destination across Facebook and Instagram. Before a campaign is prepared, the business goal, offer, budget, creative requirements, and next visitor action should be clear.',
+    detailHelp:'For businesses in Nepal, Facebook and Instagram (Meta Ads) campaigns can be planned around relevant audiences and a practical budget. The advertisement, landing page, contact method, and follow-up should support the same promise. Results are reviewed as evidence for future decisions, not treated as a guarantee.',
     process:['Clarify the campaign objective, offer, audience, budget, and measurement plan.','Prepare the campaign structure, messages, creative direction, and destination page.','Launch carefully, review available data, and make measured adjustments.'],
     suitable:['Businesses with a clear offer and realistic test budget','Campaigns that need focused reach on suitable social platforms','Owners who want a structured approach to creative, audience, and follow-up'],
     benefits:['A campaign with a defined purpose and audience','Clearer alignment between advertisement and destination page','A practical review process for learning from campaign data'],
@@ -101,8 +121,8 @@ const serviceDetailExtras = {
     faqs:[['What is the difference between a website and a landing page?','A website covers the broader business across connected pages. A landing page concentrates on one offer or campaign action.'],['Will the design work on mobile devices?','Responsive behavior is planned and checked so important content and controls remain usable on common screen sizes.'],['Does a new website guarantee enquiries?','No. A website supports communication and conversion, while outcomes also depend on traffic, offer, trust, competition, and follow-up.']]
   },
   'seo': {
-    detailWhat:'Search engine optimization improves how a website is organized and explained. The work may cover page topics, titles, descriptions, headings, internal links, content quality, mobile usability, and basic technical signals. The strongest priorities depend on the site, audience, and search context.',
-    detailHelp:'SEO can make useful pages clearer to both people and search engines. Research helps connect customer language with page content, while careful structure makes important information easier to navigate. Progress usually requires ongoing review rather than a one-time adjustment.',
+    detailWhat:'SEO services and SEO consulting for businesses in Nepal improve how a website is organized and explained. Work may cover page topics, titles, descriptions, headings, internal links, content quality, mobile usability, and technical signals, prioritized for the site and audience.',
+    detailHelp:'Local SEO can clarify location-relevant service information for people and search engines. SEO consulting helps prioritize useful improvements based on customer searches and the website’s current structure. Progress takes ongoing review rather than a one-time adjustment.',
     process:['Review the website, important services, audience questions, and current search information.','Prioritize page topics, content, metadata, internal links, and practical technical fixes.','Implement or document improvements and review changes over time using available evidence.'],
     suitable:['Businesses with useful services that are difficult to find online','Websites with unclear page topics or duplicated content','Owners building a long-term foundation for search visibility'],
     benefits:['Clearer service pages and website structure','Content aligned with relevant customer questions','A prioritized foundation for ongoing search improvement'],
@@ -254,10 +274,11 @@ function otherServiceCards(selectedSlug) {
 }
 
 const home = page({
-  title: 'Digital Marketing Expert in Nepal | Aaditya Creatives',
-  description: 'Aaditya Dahal at Aaditya Creatives helps small and medium business owners across Nepal, especially Kathmandu Valley, grow with AI-integrated digital marketing.',
+  title: 'Aaditya Dahal | Digital Marketing Consultant in Nepal',
+  description: 'Meet Aaditya Dahal of Aaditya Creatives, providing AI-powered digital marketing, Meta Ads, SEO, lead generation and marketing strategy for businesses in Nepal.',
   body: studioHomepage(servicesData, serviceMedia),
-  headExtra: '<link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities">',
+  canonical:`${siteOrigin}/`,
+  headExtra: `<meta name="keywords" content="Aaditya Dahal, Aaditya Creatives, digital marketing consultant Nepal, digital marketing services Nepal, AI-powered digital marketing"><script type="application/ld+json">${identityStructuredData}</script><link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities">`,
   bodyClassExtra: 'studio'
 });
 
@@ -297,12 +318,19 @@ function serviceDetailPage(service) {
   const heading = service.pageName || service.name;
   const summary = serviceSummaryCopy[service.slug];
   const extra = serviceDetailExtras[service.slug];
+  const targeted = service.slug === 'paid-advertising' || service.slug === 'seo';
+  const seoTitle = service.slug === 'paid-advertising' ? 'Facebook Ads Management in Nepal | Aaditya Creatives' : 'SEO Services in Nepal | Aaditya Creatives';
+  const seoDescription = service.slug === 'paid-advertising' ? 'Get practical Facebook and Instagram Ads support in Nepal. Discuss campaign goals, creatives, lead forms, and follow-up in a free consultation.' : 'Improve your website’s search visibility with practical SEO support, on-page optimization, content improvements, and local SEO for Nepal businesses.';
+  const mainHeading = service.slug === 'paid-advertising' ? 'Facebook and Instagram Ads Management for Businesses in Nepal' : service.slug === 'seo' ? 'SEO Services to Improve Your Website’s Visibility in Nepal' : heading;
+  const serviceSchema = targeted ? `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Service','@id':`${siteOrigin}/services/${service.slug}/#service`,'name':service.slug === 'paid-advertising' ? 'Facebook and Instagram Ads Management' : 'SEO Services','serviceType':service.slug === 'paid-advertising' ? 'Paid social advertising management' : 'Search engine optimization','provider':{'@id':`${siteOrigin}/#aaditya-creatives`},areaServed:{'@type':'Country',name:'Nepal'},url:`${siteOrigin}/services/${service.slug}/`,'mainEntityOfPage':`${siteOrigin}/services/${service.slug}/`,description:seoDescription}).replaceAll('<','\\u003c')}</script>` : '';
   return page({
-    title:`${heading} | Aaditya Creatives`,
-    description:service.short,
+    title:targeted ? seoTitle : `${heading} | Aaditya Creatives`,
+    description:targeted ? seoDescription : service.short,
     active:`/services/${service.slug}/`,
+    canonical:`${siteOrigin}/services/${service.slug}/`,
+    headExtra:`${targeted ? `<meta name="keywords" content="${service.slug === 'paid-advertising' ? 'Facebook ads management Nepal, Facebook Ads services Nepal, Meta Ads management Nepal, Instagram Ads management Nepal, Facebook lead generation ads Nepal' : 'SEO services Nepal, local SEO Nepal, SEO services Kathmandu, on-page SEO, SEO for small businesses Nepal'}">${serviceSchema}` : ''}`,
     bodyClassExtra:`service-theme-${service.slug}`,
-    body:`${innerHero(`SERVICE ${service.n}`, heading, summary.intro, mediaFrame(serviceMedia[service.slug],{className:'service-hero-media',eager:true}), 'service-detail-hero', '<a class="button button-primary" href="/consultation/">Book a Free Consultation</a>')}
+    body:`${innerHero(`SERVICE ${service.n}`, mainHeading, targeted ? (service.slug === 'paid-advertising' ? 'Facebook Ads management for businesses in Nepal, planned around campaign goals, audiences, creative, budget, and useful follow-up.' : 'Practical SEO services for Nepal businesses, covering relevant page topics, on-page improvements, local visibility, and technical foundations.') : summary.intro, mediaFrame(serviceMedia[service.slug],{className:'service-hero-media',eager:true}), 'service-detail-hero', '<a class="button button-primary" href="/consultation/">Book a Free Consultation</a>')}
     <section class="section"><div class="shell service-detail-grid"><div class="service-detail-main"><article><span class="eyebrow">WHAT THE SERVICE IS</span><h2>${service.name}, in practical terms</h2><p>${summary.what}</p><p>${extra.detailWhat}</p></article><article><span class="eyebrow">HOW IT MAY HELP</span><h2>How this supports your marketing</h2><p>${summary.help}</p><p>${extra.detailHelp}</p></article><article><span class="eyebrow">THE PURPOSE</span><h2>A clearer, manageable next step</h2><p>${summary.purpose}</p></article></div><aside class="service-detail-side" aria-label="Service scope and practical details"><section><span class="mini-label">COMMON MARKETING PROBLEMS</span><ul class="benefit-list">${service.problems.map(item=>`<li>${item}</li>`).join('')}</ul></section><section><span class="mini-label">POSSIBLE DELIVERABLES</span><ul class="benefit-list">${service.includes.map(item=>`<li>${item}</li>`).join('')}</ul></section><section><span class="mini-label">WHO IT IS SUITABLE FOR</span><ul class="benefit-list">${extra.suitable.map(item=>`<li>${item}</li>`).join('')}</ul></section><section><span class="mini-label">PRACTICAL BENEFITS</span><ul class="benefit-list">${extra.benefits.map(item=>`<li>${item}</li>`).join('')}</ul></section></aside></div></section>
     <section class="section tint-section"><div class="shell faq-wrap"><div><span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span><h2 class="display-title">Helpful details before <em>we begin.</em></h2></div><div class="faq-list">${extra.faqs.map(([question,answer])=>`<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}</div></div></section>
     <section class="section other-services-section"><div class="shell"><div class="section-head"><div><span class="eyebrow">MORE WAYS I CAN HELP</span><h2 class="display-title">Explore More Services</h2><p class="section-lead">Discover other practical services that may support your business goals.</p></div></div><div class="other-services-grid">${otherServiceCards(service.slug)}</div></div></section>

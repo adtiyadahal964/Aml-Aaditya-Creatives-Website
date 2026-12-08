@@ -36,8 +36,8 @@ export function studioHomepage(services, media) {
     <section class="st-hero" aria-labelledby="st-name">
       <div class="st-intro">
         <p class="st-over">Aaditya Dahal &nbsp;/&nbsp; Personal portfolio</p>
-        <h1 id="st-name">Where should<br>your marketing<br><em>go next?</em></h1>
-        <p class="st-deck">I’m Aaditya. I explore AI, design websites, and work through the marketing decisions small businesses face.</p>
+        <h1 id="st-name">Digital Marketing<br>Expert in<br><em>Nepal.</em></h1>
+        <p class="st-deck">Hi, I’m Aaditya Dahal, the digital marketer behind Aaditya Creatives. I provide practical, AI-integrated digital marketing services in Nepal for small and medium businesses, with consulting focused on visibility, relevant enquiries, and business growth.</p>
         <div class="st-actions"><a class="st-primary" href="#selected-work">Explore my work</a><a class="st-link" href="/consultation/">Book a free consultation</a></div>
       </div>
       <figure class="st-portrait">
@@ -48,7 +48,7 @@ export function studioHomepage(services, media) {
     <nav class="st-index" aria-label="On this page"><span>On this page</span><a href="#approach">Approach</a><a href="#selected-work">Selected work</a><a href="#capabilities">Capabilities</a></nav>
     <section class="st-strategy" id="approach">
       <div class="st-ambient-art" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div><p class="st-over">My approach</p><h2>Follow the <em>question.</em></h2>
+      <div><p class="st-over">My approach</p><h2>Digital marketing consulting for <em>business growth.</em></h2>
       <p>An ad gets clicks, but the inbox stays quiet. Here’s how I’d start looking for the missing connection.</p>
       <div class="st-lenses">
         <details name="studio-lenses" open><summary>Marketing strategy</summary><p>I’d compare the promise in the ad with the first thing a visitor sees on the landing page. Do they describe the same offer?</p></details>
