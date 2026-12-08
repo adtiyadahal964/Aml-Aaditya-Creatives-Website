@@ -166,7 +166,7 @@ function socialGroup(className='social-icons') {
 
 function header(active) {
   return `<header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/" aria-label="Aaditya Creatives home"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo"></a>
+    <a class="brand" href="/" aria-label="Aaditya Creatives home"><picture style="display:block;width:100%;height:100%"><source type="image/webp" srcset="/aaditya-logo-600.webp"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo" decoding="async"></picture></a>
     <nav id="site-nav" class="site-nav" aria-label="Main navigation">${nav.map(([label,href])=>label === 'Services' ? `<div class="nav-dropdown" data-nav-dropdown><a class="nav-dropdown-link" href="/services/"${active.startsWith('/services/')?' aria-current="page"':''}><span class="nav-label">${label}</span></a><button class="nav-dropdown-trigger" type="button" aria-label="Toggle services menu" aria-expanded="false" aria-controls="services-dropdown" aria-haspopup="true"><svg class="dropdown-arrow" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button><div id="services-dropdown" class="nav-dropdown-menu">${serviceNavigation.map(([name,url])=>`<a href="${url}"${active===url?' aria-current="page"':''}><span class="nav-label">${name}</span></a>`).join('')}</div></div>` : `<a href="${href}"${active===href?' aria-current="page"':''}><span class="nav-label">${label}</span></a>`).join('')}<a class="nav-cta header-consultation-cta" href="/consultation/"${active==='/consultation/'?' aria-current="page"':''}>Book a Free Consultation</a></nav>
     <div class="header-controls"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.4 8.4 0 0 1 8.6 3.8 8.6 8.6 1 0 0 20.2 15.4Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="sr-only">Switch to dark theme</span></button><button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button></div>
   </div></header>`;
@@ -177,7 +177,7 @@ function footer() {
     <div class="shell">
       <nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">About Me</a><a href="/services/">Services</a><a href="/blog/">Blog</a><a href="/contact/">Contact</a></nav>
       <div class="footer-main">
-        <div class="footer-identity"><img class="footer-portrait" src="/images/studio/footer-portrait.png" alt="Portrait of Aaditya Dahal" width="1024" height="1024" loading="lazy"><div><a class="brand footer-brand" href="/" aria-label="Aaditya Creatives home"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo"></a><p class="footer-role">AI &amp; Digital Marketing</p><p>Helping businesses explore practical opportunities for digital growth through AI and digital marketing.</p><a class="footer-consultation" href="/consultation/">Book a Free Consultation</a></div></div>
+        <div class="footer-identity"><img class="footer-portrait" src="/images/studio/footer-portrait.png" alt="Portrait of Aaditya Dahal" width="1024" height="1024" loading="lazy"><div><a class="brand footer-brand" href="/" aria-label="Aaditya Creatives home"><picture style="display:block;width:100%;height:100%"><source type="image/webp" srcset="/aaditya-logo-600.webp"><img class="brand-logo" src="/aaditya-logo.png" width="1635" height="577" alt="Aaditya Creatives logo" decoding="async"></picture></a><p class="footer-role">AI &amp; Digital Marketing</p><p>Helping businesses explore practical opportunities for digital growth through AI and digital marketing.</p><a class="footer-consultation" href="/consultation/">Book a Free Consultation</a></div></div>
         <div class="footer-contact"><h2>Get in touch</h2><a href="mailto:adtiyadahal964@gmail.com">adtiyadahal964@gmail.com</a><a href="tel:+9779846701009">+977 9846701009</a></div>
         <div class="footer-social"><h2>Connect</h2>${socialGroup()}</div>
       </div>
@@ -278,7 +278,7 @@ const home = page({
   description: 'Meet Aaditya Dahal of Aaditya Creatives, providing AI-powered digital marketing, Meta Ads, SEO, lead generation and marketing strategy for businesses in Nepal.',
   body: studioHomepage(servicesData, serviceMedia),
   canonical:`${siteOrigin}/`,
-  headExtra: `<meta name="keywords" content="Aaditya Dahal, Aaditya Creatives, digital marketing consultant Nepal, digital marketing services Nepal, AI-powered digital marketing"><script type="application/ld+json">${identityStructuredData}</script><link rel="stylesheet" href="/studio-home.css?v=20261204-capabilities">`,
+  headExtra: `<meta name="keywords" content="Aaditya Dahal, Aaditya Creatives, digital marketing consultant Nepal, digital marketing services Nepal, AI-powered digital marketing"><script type="application/ld+json">${identityStructuredData}</script>`,
   bodyClassExtra: 'studio'
 });
 

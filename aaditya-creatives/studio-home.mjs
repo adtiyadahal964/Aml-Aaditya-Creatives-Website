@@ -25,11 +25,20 @@ function studyEntry(study, index) {
 }
 
 export function studioHomepage(services, media) {
+  const thumbnailBase = {
+    'ai-powered-digital-marketing': 'ai-marketing',
+    'paid-advertising': 'paid-advertising',
+    'content-marketing': 'content-marketing',
+    'email-marketing-and-lead-generation': 'email-lead-generation',
+    'websites-landing-pages': 'websites-landing-pages',
+    seo: 'seo'
+  };
   const capabilities = services.map(service => {
     const photo = media[service.slug];
+    const base = thumbnailBase[service.slug];
     const title = service.id === 'email-marketing-and-lead-generation' ? 'Email Marketing &amp; Lead Generation' : service.name;
     return `<a class="st-cap" id="home-${service.id}" href="/services/${service.slug}/">
-      <span class="st-cap-thumb"><img loading="lazy" decoding="async" src="/images/services/${photo.src}" alt="" width="${photo.width}" height="${photo.height}"></span>
+      <span class="st-cap-thumb"><picture><source type="image/webp" srcset="/images/services/${base}-home-240.webp 240w, /images/services/${base}-home-360.webp 360w" sizes="(max-width: 420px) 92px, (max-width: 1024px) 112px, 116px"><img loading="lazy" decoding="async" src="/images/services/${photo.src}" alt="${photo.alt}" width="${photo.width}" height="${photo.height}"></picture></span>
       <span class="st-cap-title">${title}</span></a>`;
   }).join('');
   return `<div class="st-wrap">
