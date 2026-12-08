@@ -13,14 +13,17 @@ const slugs = [
   'why-facebook-ads-may-not-be-getting-results'
 ];
 
-test('the blog listing retains three articles, filters, images, and recorded publication dates', async () => {
+test('the blog listing retains existing articles and includes all published file articles', async () => {
   const html = await readFile(new URL('blog/index.html', root), 'utf8');
+  const added = await loadNewBlogArticles();
+  const expectedCount = slugs.length + added.length;
   assert.match(html, /data-blog-filter="all"/);
   assert.match(html, /data-blog-filter="AI &amp; DIGITAL MARKETING"/);
-  assert.equal((html.match(/<article class="editorial-article-card/g) || []).length, 3);
+  assert.equal((html.match(/<article class="editorial-article-card/g) || []).length, expectedCount);
   assert.equal((html.match(/<time datetime="2026-10-30">/g) || []).length, 3);
   for (const slug of slugs) assert.match(html, new RegExp(`/blog/${slug}/`));
-  assert.equal((html.match(/<picture class="blog-thumbnail-picture/g) || []).length, 3);
+  assert.equal((html.match(/<picture class="blog-thumbnail-picture/g) || []).length, expectedCount);
+  for (const article of added) assert.ok(html.includes(`/blog/${article.slug}/`));
 });
 
 test('each existing article keeps its URL and unique SEO metadata', async () => {

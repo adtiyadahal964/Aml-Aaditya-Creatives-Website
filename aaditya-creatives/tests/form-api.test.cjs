@@ -375,12 +375,15 @@ test('Projects page is removed while old links redirect to selected work', () =>
   assert.doesNotMatch(projectRedirect, /<h1>Ideas made/);
 });
 
-test('generated article pages include the reading-progress enhancement', () => {
+test('generated article pages include the reading-progress enhancement', async () => {
+  const { loadNewBlogArticles } = await import('../build.mjs');
+  const added = await loadNewBlogArticles();
   const root = join(__dirname, '..', 'dist', 'blog');
   for (const slug of [
     'why-facebook-ads-may-not-be-getting-results',
     'how-small-businesses-can-use-ai-in-digital-marketing',
     'simple-digital-marketing-strategy-small-business',
+    ...added.map(article => article.slug),
   ]) {
     const html = readFileSync(join(root, slug, 'index.html'), 'utf8');
     assert.match(html, /data-reading-progress/);
@@ -388,19 +391,21 @@ test('generated article pages include the reading-progress enhancement', () => {
     assert.match(html, /data-article-content/);
     assert.match(html, /data-article-toc/);
     assert.match(html, /data-back-to-top/);
-    assert.equal((html.match(/related-article-card/g) || []).length, 2);
+    assert.equal((html.match(/related-article-card/g) || []).length, 2 + added.length);
     const relatedSection = html.match(/<section class="article-related"[\s\S]*?<\/section>/)?.[0] || '';
     assert.doesNotMatch(relatedSection, new RegExp(`/blog/${slug}/`));
   }
 });
 
-test('blog listing exposes relevant accessible filters and editorial cards', () => {
+test('blog listing exposes relevant accessible filters and editorial cards', async () => {
+  const { loadNewBlogArticles } = await import('../build.mjs');
+  const expectedCount = 3 + (await loadNewBlogArticles()).length;
   const html = readFileSync(join(__dirname, '..', 'dist', 'blog', 'index.html'), 'utf8');
   assert.match(html, /BLOG \/ INSIGHTS/);
   assert.match(html, /Ideas That Help Your <em>Business Grow\.<\/em>/);
   assert.equal((html.match(/data-blog-filter=/g) || []).length, 4);
-  assert.equal((html.match(/data-blog-article/g) || []).length, 3);
-  assert.equal((html.match(/data-reading-time=/g) || []).length, 3);
+  assert.equal((html.match(/data-blog-article/g) || []).length, expectedCount);
+  assert.equal((html.match(/data-reading-time=/g) || []).length, expectedCount);
   assert.doesNotMatch(html, /data-blog-filter="CONTENT MARKETING"/);
   assert.doesNotMatch(html, /data-blog-filter="SEO"/);
 });
