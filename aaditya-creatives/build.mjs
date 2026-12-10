@@ -182,7 +182,7 @@ function footer() {
         <div class="footer-social"><h2>Connect</h2>${socialGroup()}</div>
       </div>
       <nav class="footer-service-nav" aria-label="Service pages">${footerServices.map(([name,url])=>`<a href="${url}">${name}</a>`).join('')}</nav>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Aaditya Creatives. All rights reserved.</span><div><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a><button type="button" class="footer-analytics-settings" data-analytics-settings>Analytics settings</button></div></div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Aaditya Creatives. All rights reserved.</span><div><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a><button type="button" class="footer-analytics-settings" data-analytics-settings>Analytics settings</button></div></div>
       <a class="footer-whatsapp" href="https://wa.me/9779846701009" target="_blank" rel="noopener noreferrer" aria-label="Contact Aaditya on WhatsApp">${icon('whatsapp')}<span>WhatsApp</span></a>
     </div>
   </footer>`;
@@ -825,11 +825,59 @@ const thankYou = page({
   <section class="section thank-you-next"><div class="shell"><div class="section-head"><div><span class="eyebrow">WHAT HAPPENS NEXT?</span><h2 class="display-title">A thoughtful review, then a <em>focused conversation.</em></h2></div><p class="section-head-note">No automatic promises—just a clear next step based on the information you provided.</p></div><div class="thank-you-steps"><article><span>01</span><h3>I review your details</h3><p>I’ll look through your business information and the challenge you shared.</p></article><article><span>02</span><h3>I contact you directly</h3><p>I’ll use the email address or phone number you provided to continue the conversation.</p></article><article><span>03</span><h3>We discuss your direction</h3><p>We’ll explore your business goals and practical digital marketing opportunities together.</p></article></div></div></section>`
 });
 
-function legalPlaceholder(type, details) {
-  return page({title:`${type} Placeholder | Aaditya Creatives`,description:`Aaditya Creatives ${type.toLowerCase()} page placeholder. Final information will be reviewed before publication.`,body:`${innerHero(`${type.toUpperCase()} / PLACEHOLDER`, `${type} information is <em>being prepared.</em>`, `${details} This page is a clearly marked placeholder and is not a finalized legal document.`)}<section class="section"><div class="shell legal-box"><span class="eyebrow">TO BE COMPLETED</span><h2>Information that needs final review</h2><p>The contact and consultation forms send the information entered by visitors through a Vercel-hosted form endpoint and Resend to Aaditya Creatives for the purpose of responding to enquiries and consultation requests. Aaditya still needs to confirm the relevant business details and approve the final legal wording.</p><a class="underlined-link" href="/contact/">Return to contact</a></div></section>`});
+function legalPage({route, title, description, heading, introduction, sections, relatedLabel, relatedRoute}) {
+  const contents = sections.map(({id,heading})=>`<a href="#${id}">${heading}</a>`).join('');
+  const articles = sections.map(({id,heading,content},index)=>`<section class="legal-article" id="${id}" aria-labelledby="${id}-heading"><span class="legal-number">${String(index+1).padStart(2,'0')}</span><div><h2 id="${id}-heading">${heading}</h2>${content}</div></section>`).join('');
+  return page({
+    title, description, active:`/${route}/`, canonical:`${siteOrigin}/${route}/`,
+    bodyClassExtra:'page-legal',
+    body:`${innerHero('LEGAL INFORMATION', heading, introduction, '', 'legal-hero')}
+    <section class="section legal-section"><div class="shell legal-layout"><nav class="legal-toc" aria-label="On this page"><span class="eyebrow">ON THIS PAGE</span>${contents}</nav><div class="legal-content">${articles}<div class="legal-crosslink"><p>Questions about this page? Email <a href="mailto:contact@aadityadahal1.com.np">contact@aadityadahal1.com.np</a>.</p><a class="underlined-link" href="${relatedRoute}">Read the ${relatedLabel} <span aria-hidden="true">↗</span></a></div></div></div></section>`
+  });
 }
-const privacy = legalPlaceholder('Privacy Policy','The final policy will explain what information the forms collect, how it is used to respond, and that Vercel and Resend process submitted information for email delivery. Optional Google Analytics 4 loads only after a visitor accepts analytics cookies. When accepted, Google receives visit information such as the page viewed and browser details. Visitors can withdraw consent through Analytics settings in the footer.');
-const terms = legalPlaceholder('Terms','The terms will describe how the website and any future services are offered once Aaditya confirms the relevant business details.');
+
+const privacy = legalPage({
+  route:'privacy',
+  title:'Privacy Policy | Aaditya Creatives',
+  description:'Learn how Aaditya Creatives handles contact and consultation details, email delivery, optional analytics, and privacy requests.',
+  heading:'Privacy <em>Policy.</em>',
+  introduction:'This policy explains what happens to information you share with Aaditya Creatives through this website and how optional analytics works.',
+  relatedLabel:'Terms &amp; Conditions', relatedRoute:'/terms/',
+  sections:[
+    {id:'who-we-are',heading:'Who we are and when this policy applies',content:`<p>Aaditya Creatives is the website and professional practice of Aaditya Dahal in Nepal. This policy applies to visits to aadityadahal1.com.np and to information sent through its contact and free consultation forms. For a privacy enquiry, email <a href="mailto:contact@aadityadahal1.com.np">contact@aadityadahal1.com.np</a>.</p>`},
+    {id:'information-you-provide',heading:'Information you choose to provide',content:`<p>The contact form asks for your name, email address, enquiry type, and message. The consultation form asks for your name, business name, email address, and phone or WhatsApp number. You may also provide a website or social media link and a short description of your business challenge.</p><p>A form submission also includes the page it came from, a submission time, and a submission identifier used to process the request. Please avoid sending sensitive information that is not needed for your enquiry.</p>`},
+    {id:'how-we-use-information',heading:'How your information is used',content:`<p>The information you submit is used to read and respond to your enquiry, discuss a requested consultation, and keep the related correspondence. Form data is not used to subscribe you to a marketing mailing list. Basic submission details may also be used to identify failed delivery or misuse of the forms.</p>`},
+    {id:'form-delivery',heading:'Form delivery and service providers',content:`<p>The forms send submissions to a Vercel-hosted endpoint. The endpoint uses Resend to deliver the enquiry by email to the address configured for Aaditya Creatives. Vercel and Resend may process technical and message information as part of hosting and email delivery. Their own terms and privacy information govern their services.</p><p>Service providers may process information outside Nepal. This website does not publish a fixed location or storage period for their systems.</p>`},
+    {id:'analytics-and-storage',heading:'Optional analytics and browser storage',content:`<p>Google Analytics 4 is optional. Its script is loaded only after you select “Accept analytics” in the site's consent prompt. If accepted, Google may receive usage information such as pages visited and browser or device details and may set analytics identifiers or cookies. The site does not send the contents of contact or consultation forms to Google Analytics.</p><p>Your analytics choice is saved in your browser's local storage. You can open “Analytics settings” in the footer to change it; declining after earlier acceptance reloads the page to stop the loaded analytics script. A separate local-storage setting remembers your light or dark theme. Blocking or clearing browser storage may remove these preferences.</p>`},
+    {id:'sharing',heading:'When information may be shared',content:`<p>Submitted information is used for the requested correspondence and processed by the hosting and email services described above. It may also be disclosed when required by applicable law or to address misuse or security concerns. This policy does not describe a sale of form submissions or a general marketing-data sharing program.</p>`},
+    {id:'retention-and-security',heading:'Retention and security',content:`<p>Enquiry emails and related correspondence may remain in the recipient mailbox and service-provider systems while they are reasonably needed to respond, maintain the conversation, or meet applicable obligations. There is no fixed deletion period stated for all enquiries. You can ask about or request deletion of your information using the address below, subject to applicable requirements.</p><p>The site uses HTTPS and server-side configuration for its form delivery. No internet transmission or storage method can be guaranteed completely secure.</p>`},
+    {id:'your-requests',heading:'Access, correction, and deletion requests',content:`<p>You may email <a href="mailto:contact@aadityadahal1.com.np">contact@aadityadahal1.com.np</a> to ask what personal information is held in relation to your enquiry, request a correction, or request deletion. We may need to confirm that the request relates to you and may retain information where applicable law requires or permits it.</p>`},
+    {id:'external-sites',heading:'External websites',content:`<p>The website links to social platforms and other external resources. If you follow those links, the destination site's own privacy practices apply. A link does not mean Aaditya Creatives controls that site's data handling.</p>`},
+    {id:'policy-changes',heading:'Changes and questions',content:`<p>This policy may be updated when the website, service providers, or information-handling practices change. The revised wording will be posted on this page. For questions about this policy or your information, email <a href="mailto:contact@aadityadahal1.com.np">contact@aadityadahal1.com.np</a>.</p>`}
+  ]
+});
+
+const terms = legalPage({
+  route:'terms',
+  title:'Terms & Conditions | Aaditya Creatives',
+  description:'Read the terms for using the Aaditya Creatives website, educational content, digital marketing services, and free consultations.',
+  heading:'Terms &amp; <em>Conditions.</em>',
+  introduction:'These terms explain how to use the Aaditya Creatives website and what to expect from its information and free consultations.',
+  relatedLabel:'Privacy Policy', relatedRoute:'/privacy/',
+  sections:[
+    {id:'acceptance',heading:'Using this website',content:`<p>By accessing or using aadityadahal1.com.np, you agree to these website terms. If you do not agree, please do not use the site. These terms concern the website and its public content; a separate written agreement may be needed for any paid work.</p>`},
+    {id:'permitted-use',heading:'Permitted conduct',content:`<p>Use the site lawfully and in a way that does not interfere with its operation or other visitors. Do not attempt unauthorized access, submit malicious material, misuse the forms, or present another person's information without a proper basis.</p>`},
+    {id:'content-ownership',heading:'Website content and intellectual property',content:`<p>Unless otherwise stated, original text, branding, graphics, layouts, and other materials created for Aaditya Creatives belong to Aaditya Dahal or are used with permission. Third-party names, logos, platforms, and materials remain with their respective owners. You may read and share links to the site, but please do not republish substantial original content or present it as your own without permission.</p>`},
+    {id:'educational-information',heading:'Educational information',content:`<p>Articles and service information are provided for general educational purposes. They describe possible approaches to marketing and technology, not a guarantee that any method will suit your circumstances. Review important business decisions against your own goals, resources, and professional advice where needed.</p>`},
+    {id:'services-and-consultations',heading:'Services and free consultations',content:`<p>Aaditya Creatives describes digital marketing, AI-supported marketing, advertising, SEO, content, email, lead generation, websites, and landing-page services. A free consultation is an introductory discussion about your business, questions, and possible next steps. Booking or submitting a form does not itself create a paid-service agreement, require either party to proceed, or promise a particular plan or deliverable.</p><p>Any paid scope, deliverables, timing, and other project terms would need to be agreed separately before work begins.</p>`},
+    {id:'outcomes',heading:'No guaranteed business results',content:`<p>Marketing outcomes depend on factors such as the offer, audience, budget, competition, platform decisions, website, and follow-up. The website and an introductory conversation do not guarantee advertising performance, search rankings, leads, revenue, or other business results.</p>`},
+    {id:'third-party-platforms',heading:'Third-party platforms and links',content:`<p>Services may involve external platforms such as Google, Meta, hosting providers, and email tools. Their availability, rules, pricing, and decisions are outside this website's control. Links to external websites are provided for context or convenience; their content and practices are governed by their own operators.</p>`},
+    {id:'availability',heading:'Website availability',content:`<p>Reasonable efforts may be made to keep the website accessible and accurate, but pages or features can be interrupted for maintenance, provider outages, technical faults, or updates. Content may be corrected, updated, or removed without advance notice.</p>`},
+    {id:'liability',heading:'Responsibility and liability',content:`<p>Use of general website information is at your discretion. To the extent permitted by applicable law, Aaditya Creatives is not responsible for losses arising solely from reliance on general website content or interruptions outside its reasonable control. Nothing in these terms excludes or limits a responsibility that applicable law does not allow to be excluded or limited.</p>`},
+    {id:'changes-and-law',heading:'Changes and applicable law',content:`<p>These terms may be updated by posting revised wording on this page. They are intended to be read under the applicable laws of Nepal, and any dispute is subject to the jurisdiction provided by those laws. This statement does not replace legal advice or a separate agreement for a specific project.</p>`},
+    {id:'contact',heading:'Contact',content:`<p>For questions about these terms or the website, email <a href="mailto:contact@aadityadahal1.com.np">contact@aadityadahal1.com.np</a>. For an enquiry about information submitted through the forms, please also see the <a href="/privacy/">Privacy Policy</a>.</p>`}
+  ]
+});
 
 async function writeRoute(route, html) {
   const englishDirectory = route ? new URL(`${route}/`, out) : out;
@@ -908,7 +956,7 @@ const hydratedRoutes = routes.map(([route, html]) => {
   }
   return [route, hydratedHtml];
 });
-const sitemapExcludedRoutes = new Set(['thank-you', 'privacy', 'terms']);
+const sitemapExcludedRoutes = new Set(['thank-you']);
 const hasNoindex = html => [...html.matchAll(/<meta\b[^>]*>/gi)].some(([tag]) => /\bname=["']robots["']/i.test(tag) && /\bnoindex\b/i.test(tag));
 const sitemapUrls = [...new Set(hydratedRoutes
   .filter(([route, html]) => {

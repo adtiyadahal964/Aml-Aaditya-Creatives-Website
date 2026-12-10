@@ -45,10 +45,11 @@ test('each existing article keeps its URL and unique SEO metadata', async () => 
   }
 });
 
-test('the sitemap includes published articles and excludes utility and redirect routes', async () => {
+test('the sitemap includes published articles and legal pages but excludes utility and redirect routes', async () => {
   const xml = await readFile(new URL('sitemap.xml', root), 'utf8');
   for (const slug of slugs) assert.ok(xml.includes(`https://www.aadityadahal1.com.np/blog/${slug}/`));
-  for (const route of ['thank-you', 'privacy', 'terms', 'projects', 'services/google-ads']) assert.ok(!xml.includes(`https://www.aadityadahal1.com.np/${route}/`));
+  for (const route of ['privacy', 'terms']) assert.ok(xml.includes(`<loc>https://www.aadityadahal1.com.np/${route}/</loc>`));
+  for (const route of ['thank-you', 'projects', 'services/google-ads']) assert.ok(!xml.includes(`https://www.aadityadahal1.com.np/${route}/`));
 });
 
 test('the directory has a useful empty state', () => {
