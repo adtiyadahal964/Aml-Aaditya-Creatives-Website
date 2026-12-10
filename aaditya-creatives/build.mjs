@@ -274,8 +274,8 @@ function otherServiceCards(selectedSlug) {
 }
 
 const home = page({
-  title: 'Aaditya Dahal | Digital Marketing Consultant in Nepal',
-  description: 'Meet Aaditya Dahal of Aaditya Creatives, providing AI-powered digital marketing, Meta Ads, SEO, lead generation and marketing strategy for businesses in Nepal.',
+  title: 'Digital Marketing Services in Nepal | Aaditya Creatives',
+  description: 'AI-powered digital marketing services in Nepal for small businesses. Get support with Meta Ads, SEO, lead generation and marketing strategy.',
   body: studioHomepage(servicesData, serviceMedia),
   canonical:`${siteOrigin}/`,
   headExtra: `<meta name="keywords" content="Aaditya Dahal, Aaditya Creatives, digital marketing consultant Nepal, digital marketing services Nepal, AI-powered digital marketing"><script type="application/ld+json">${identityStructuredData}</script>`,
@@ -483,7 +483,7 @@ const facebookAdsStructuredData = JSON.stringify({
 }).replaceAll('<','\\u003c');
 
 const facebookAdsArticlePage = page({
-  title:`${facebookAdsArticle.title} | Aaditya Creatives`,
+  title:'Why Your Facebook Ads May Not Be Getting Results | Guide',
   description:facebookAdsArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${facebookAdsArticle.slug}/`,
@@ -618,7 +618,7 @@ const aiMarketingStructuredData = JSON.stringify({
 }).replaceAll('<','\\u003c');
 
 const aiMarketingArticlePage = page({
-  title:`${aiMarketingArticle.title} | Aaditya Creatives`,
+  title:'How Small Businesses Can Use AI in Digital Marketing',
   description:aiMarketingArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${aiMarketingArticle.slug}/`,
@@ -718,7 +718,7 @@ const strategyStructuredData = JSON.stringify({
 }).replaceAll('<','\\u003c');
 
 const strategyArticlePage = page({
-  title:`${strategyArticle.title} | Aaditya Creatives`,
+  title:'Simple Digital Marketing Strategy for Small Business',
   description:strategyArticle.description,
   active:'/blog/',
   canonical:`${siteOrigin}/blog/${strategyArticle.slug}/`,
