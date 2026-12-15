@@ -2319,3 +2319,45 @@ html[lang="ne"] :is(body,button,input,textarea,select,h1,h2,h3,h4,h5,h6,em){font
 .page-legal .legal-crosslink p{margin-bottom:.7rem}
 @media(max-width:850px){.page-legal .legal-layout{grid-template-columns:minmax(0,1fr)}.page-legal .legal-toc{position:static;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem}.page-legal .legal-toc .eyebrow{grid-column:1/-1}}
 @media(max-width:540px){.page-legal .legal-toc{grid-template-columns:minmax(0,1fr)}.page-legal .legal-article{grid-template-columns:2.25rem minmax(0,1fr);gap:.7rem;padding:1.5rem 0}.page-legal .legal-crosslink{padding:1.25rem}}
+
+/* AADITYA CREATIVES light-theme palette — dark theme remains defined by the original tokens above. */
+:root{--brand-brown:#3B2418;--brand-cream:#F2E8DA;--brand-blue:#8EC5FF}
+[data-theme="light"]{--palette-bg:#F2E8DA;--palette-surface:#FAF3EA;--palette-surface-2:#E9D8C6;--palette-text:#3B2418;--palette-muted:#5D473A;--palette-line:#D0BBA7;--palette-action:#3B2418;--palette-shadow:rgba(59,36,24,.12);--brand-hover:#A9D4FF}
+[data-theme="light"] body{background:var(--palette-bg);color:var(--palette-text)}
+[data-theme="light"] :is(.site-header,.site-header .header-inner){color:var(--palette-text)}
+[data-theme="light"] :is(h1,h2,h3,h4,h5,h6,.heading,.display-title,.hero-copy h1,.inner-hero h1){color:var(--palette-text)}
+[data-theme="light"] :is(p,.section-lead,.hero-lead,.inner-hero p,.intro-copy,.rich-copy,.article-content,.article-deck){color:var(--palette-muted)}
+[data-theme="light"] :is(.site-header .header-inner,.card,.service-card,.service-overview-card,.editorial-article-card,.related-article-card,.article-toc,.form-card,.topic-card,.legal-toc,.legal-crosslink,.surface,.elevated){background:var(--palette-surface);border-color:var(--palette-line)}
+[data-theme="light"] :is(.hero,.inner-hero,.article-hero,.blog-editorial-hero,.blog-directory,.section,.tint-section,.portfolio-preview,.services-preview){background-color:var(--palette-bg)}
+[data-theme="light"] :is(.site-header,.site-footer,.refined-footer){border-color:var(--palette-line)}
+[data-theme="light"] :is(.site-nav>a:not(.nav-cta),.nav-dropdown-link,.nav-dropdown-trigger,.footer-links a,.refined-footer a,.article-toc a,.page-legal .legal-toc a){color:var(--palette-text)}
+[data-theme="light"] :is(.site-nav>a:not(.nav-cta):hover,.site-nav>a[aria-current="page"],.nav-dropdown-link:hover,.text-link span,.card-link,.underlined-link,.eyebrow,.mini-label,.service-index,.article-card-meta,.article-sidebar-cta){color:var(--brand-blue)}
+[data-theme="light"] :is(.eyebrow-line,.underlined-link,.article-content h2::before){background:var(--brand-blue);border-color:var(--brand-blue)}
+[data-theme="light"] :is(.underlined-link,.page-legal .legal-content a){text-decoration-color:var(--brand-blue)}
+[data-theme="light"] :is(.button-primary,.button,.nav-cta,.header-consultation-cta,.consultation-action,.cta-band){background:var(--brand-blue);border-color:var(--brand-blue);color:var(--palette-action)}
+[data-theme="light"] .site-header .site-nav>a.header-consultation-cta,[data-theme="light"] .site-header .site-nav>a.header-consultation-cta.consultation-action{background:var(--brand-blue)!important;border-color:var(--brand-blue)!important;color:var(--palette-action)!important;box-shadow:0 6px 20px rgba(59,36,24,.18)}
+[data-theme="light"] :is(.button-primary:hover,.nav-cta:hover,.header-consultation-cta:hover,.consultation-action:hover){background:var(--brand-hover);color:var(--palette-action)}
+[data-theme="light"] :is(.button-outline,.button-light){border-color:var(--palette-line);background:transparent;color:var(--palette-text)}
+[data-theme="light"] :is(input,textarea,select){background:var(--palette-surface);border-color:var(--palette-line);color:var(--palette-text)}
+[data-theme="light"] :is(input,textarea,select)::placeholder{color:var(--palette-muted)}
+[data-theme="light"] :is(.service-card,.service-overview-card,.editorial-article-card,.related-article-card,.form-card){box-shadow:0 18px 45px var(--palette-shadow)}
+[data-theme="light"] .site-footer{background:var(--palette-surface-2);color:var(--palette-text)}
+[data-theme="light"] .refined-footer{background:var(--palette-surface)!important;color:var(--palette-text)!important}
+[data-theme="light"] .refined-footer .footer-portrait{background:var(--palette-surface-2)}
+[data-theme="light"] .analytics-consent{background:var(--palette-surface);color:var(--palette-text);border-color:var(--palette-line)}
+[data-theme="light"] .analytics-consent [data-analytics-accept]{background:var(--brand-blue);color:var(--palette-action);border-color:var(--brand-blue)}
+[data-theme="light"] ::selection{background:var(--brand-blue);color:var(--palette-action)}
+[data-theme="light"] :focus-visible{outline-color:var(--brand-blue)}
+
+/* Refined light-theme controls and surfaces — color only. */
+[data-theme="light"] .site-header .theme-toggle,
+[data-theme="light"] .site-header .menu-toggle{background:var(--palette-surface)!important;border-color:var(--palette-line)!important;color:var(--palette-text)!important}
+[data-theme="light"] .site-header .theme-toggle:is(:hover,:focus-visible),
+[data-theme="light"] .site-header .menu-toggle:is(:hover,:focus-visible){background:var(--palette-surface-2)!important;border-color:var(--brand-blue)!important;color:var(--palette-text)!important}
+[data-theme="light"] .site-header .menu-toggle span{background:var(--palette-text)!important}
+[data-theme="light"] .nav-dropdown-menu{background:var(--palette-surface)!important;border-color:var(--palette-line)!important;box-shadow:0 18px 45px var(--palette-shadow)!important}
+[data-theme="light"] .nav-dropdown-menu a{color:var(--palette-text)!important}
+[data-theme="light"] .nav-dropdown-menu a:is(:hover,:focus-visible){background:var(--palette-surface-2)!important;color:var(--palette-text)!important}
+[data-theme="light"] .site-header .site-nav{background:var(--palette-surface)!important;border-color:var(--palette-line)!important}
+[data-theme="light"] .section:nth-of-type(even),
+[data-theme="light"] .tint-section{background-color:var(--palette-surface)!important}

@@ -2,13 +2,22 @@ const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.site-nav');
 const mobileNav = window.matchMedia('(max-width: 950px)');
 const siteHeader = document.querySelector('.site-header');
+let headerOffsetFrame = 0;
 const updateHeaderOffset = () => {
-  if (!siteHeader) return;
-  document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+  if (headerOffsetFrame) return;
+  headerOffsetFrame = requestAnimationFrame(() => {
+    headerOffsetFrame = 0;
+    if (!siteHeader) return;
+    document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+  });
 };
-updateHeaderOffset();
-if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(updateHeaderOffset).observe(siteHeader);
-window.addEventListener('resize', updateHeaderOffset, { passive: true });
+const scheduleHeaderOffset = () => {
+  if (!siteHeader) return;
+  updateHeaderOffset();
+};
+scheduleHeaderOffset();
+if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(scheduleHeaderOffset).observe(siteHeader);
+window.addEventListener('resize', scheduleHeaderOffset, { passive: true });
 const ui = {
   open: 'Open navigation', close: 'Close navigation',
   notProvided: 'Not provided',
@@ -422,7 +431,7 @@ if (themeToggle) {
     themeToggle.setAttribute('aria-label', label);
     themeToggle.setAttribute('aria-pressed', String(dark));
     themeToggle.querySelector('.sr-only')?.replaceChildren(document.createTextNode(label));
-    if (meta) meta.content = dark ? '#101211' : '#F7F9FC';
+    if (meta) meta.content = dark ? '#101211' : '#F2E8DA';
   };
   syncThemeControl();
   themeToggle.addEventListener('click', () => {
