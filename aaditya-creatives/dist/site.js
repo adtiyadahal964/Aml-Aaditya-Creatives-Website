@@ -422,7 +422,7 @@ const themeToggle = document.querySelector('[data-theme-toggle]');
 if (themeToggle) {
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (root.dataset.theme === 'mixed') root.dataset.theme = 'light';
+  if (root.dataset.theme === 'mixed') root.dataset.theme = 'dark';
   const isDark = () => root.dataset.theme === 'dark';
   const syncThemeControl = () => {
     const dark = isDark();
