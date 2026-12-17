@@ -402,8 +402,8 @@ test('blog listing exposes relevant accessible filters and editorial cards', asy
   const expectedCount = 3 + (await loadNewBlogArticles()).length;
   const html = readFileSync(join(__dirname, '..', 'dist', 'blog', 'index.html'), 'utf8');
   assert.match(html, /BLOG \/ INSIGHTS/);
-  assert.match(html, /Ideas That Help Your <em>Business Grow\.<\/em>/);
-  assert.equal((html.match(/data-blog-filter=/g) || []).length, 4);
+  assert.match(html, /Ideas for Smarter <em>Digital Growth\.<\/em>/);
+  assert.equal((html.match(/data-blog-filter=/g) || []).length, 5);
   assert.equal((html.match(/data-blog-article/g) || []).length, expectedCount);
   assert.equal((html.match(/data-reading-time=/g) || []).length, expectedCount);
   assert.doesNotMatch(html, /data-blog-filter="CONTENT MARKETING"/);

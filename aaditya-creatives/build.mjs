@@ -427,7 +427,8 @@ function articleThumbnail(article, options={}) {
   if (article.slug === strategyArticle.slug) return strategyThumbnail(options);
   if (article.slug === aiMarketingArticle.slug) return aiMarketingThumbnail(options);
   if (article.slug === facebookAdsArticle.slug) return blogThumbnail(options);
-  return `<picture class="blog-thumbnail-picture ${escapeHtml(options.className || '')}"><img src="${escapeHtml(article.image)}" width="1440" height="810" alt="${escapeHtml(article.imageAlt)}" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async"${options.eager ? ' fetchpriority="high"' : ''}></picture>`;
+  const dimensions = article.slug === 'generate-leads-small-business-nepal' ? [640,480] : [2528,1696];
+  return `<picture class="blog-thumbnail-picture ${escapeHtml(options.className || '')}"><img src="${escapeHtml(article.image)}" width="${dimensions[0]}" height="${dimensions[1]}" alt="${escapeHtml(article.imageAlt)}" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async"${options.eager ? ' fetchpriority="high"' : ''}></picture>`;
 }
 
 function articleCard(article, {featured=false, related=false}={}) {
@@ -455,17 +456,17 @@ function articleBackToTop() {
 
 function blogDirectoryContent(articles) {
   if (!articles.length) return '<p class="blog-empty-state">No articles are published yet. Please check back for new insights.</p>';
-  const categoryLabels = { [strategyArticle.category]:'Business Growth' };
-  const filters = [...new Set(articles.map(article => article.category))].map(category => `<button type="button" data-blog-filter="${escapeHtml(category)}" aria-pressed="false">${escapeHtml(categoryLabels[category] || category)}</button>`).join('');
-  const remaining = articles.slice(1);
-  return `<div class="blog-filter" role="group" aria-label="Filter articles by category"><button type="button" class="is-active" data-blog-filter="all" aria-pressed="true">All Articles</button>${filters}</div><p class="sr-only" data-blog-filter-status aria-live="polite">Showing all ${articles.length} articles.</p><div class="blog-featured" data-blog-list>${articleCard(articles[0],{featured:true})}</div>${remaining.length ? `<div class="blog-card-grid" data-blog-list>${remaining.map(article=>articleCard(article)).join('')}</div>` : ''}<p class="blog-empty-state" data-blog-empty hidden>No articles are available in this category yet.</p>`;
+  const categoryLabels = { 'DIGITAL MARKETING STRATEGY':'Digital Marketing Strategy', 'LEAD GENERATION':'Lead Generation', 'AI & DIGITAL MARKETING':'AI & Marketing', 'PAID ADVERTISING':'Paid Advertising' };
+  const categories = ['DIGITAL MARKETING STRATEGY','LEAD GENERATION','AI & DIGITAL MARKETING','PAID ADVERTISING'];
+  const filters = categories.map(category => `<button type="button" data-blog-filter="${escapeHtml(category)}" aria-pressed="false">${escapeHtml(categoryLabels[category])}<span>${articles.filter(article => article.category === category).length}</span></button>`).join('');
+  return `<div class="blog-directory-layout"><aside class="blog-category-nav" aria-label="Article categories"><span class="eyebrow">BROWSE BY TOPIC</span><div class="blog-filter" role="group" aria-label="Filter articles by category"><button type="button" class="is-active" data-blog-filter="all" aria-pressed="true">All Articles<span>${articles.length}</span></button>${filters}</div></aside><div class="blog-directory-results"><p class="sr-only" data-blog-filter-status aria-live="polite">Showing all ${articles.length} articles.</p><div class="blog-editorial-list" data-blog-list>${articles.map(article=>articleCard(article)).join('')}</div><p class="blog-empty-state" data-blog-empty hidden>No articles are available in this category yet.</p></div></div>`;
 }
 
 const blog = page({
   title:'Blog | Aaditya Creatives',
   description:'Simple insights about AI, digital marketing, and business growth to help business owners make better marketing decisions.',
   active:'/blog/',
-  body:`<section class="blog-editorial-hero"><div class="shell"><span class="eyebrow"><span class="eyebrow-line"></span> BLOG / INSIGHTS</span><h1>Ideas That Help Your <em>Business Grow.</em></h1><p>Explore practical guides, marketing strategies, and AI-powered insights designed to help small businesses make better digital marketing decisions.</p></div></section>
+  body:`<section class="blog-editorial-hero"><div class="shell"><span class="eyebrow"><span class="eyebrow-line"></span> BLOG / INSIGHTS</span><h1>Ideas for Smarter <em>Digital Growth.</em></h1><p>Practical insights on digital marketing, AI and business growth for small businesses.</p></div></section>
   <section class="blog-directory"><div class="shell"><div class="blog-directory-head"><div><span class="eyebrow">LATEST ARTICLES</span><h2>Practical guidance for <em>better decisions.</em></h2></div><p>Clear explanations, responsible AI guidance, and useful marketing frameworks for small-business owners.</p></div>${blogDirectoryContent(publishedArticles)}</div></section>
   ${cta('Reading About Marketing Is a Good Start.', 'Understanding how it applies to your specific business is even more valuable. Book a free consultation and get a customized digital marketing plan based on your business, goals, and current situation.')}`
 });
@@ -804,7 +805,7 @@ const contact = page({
   description:'Contact Aaditya with a general question, project enquiry, or partnership idea.',
   active:'/contact/',
   body:`${innerHero('CONTACT', 'Contact <em>Aaditya.</em>', "Have a general question, project enquiry, or partnership idea? Send me a message and I’ll get back to you.")}
-  <section class="section"><div class="shell contact-grid"><div><span class="eyebrow">GENERAL ENQUIRIES</span><h2 class="display-title">Let’s start a <em>conversation.</em></h2><p class="section-lead">Use this page for general questions, project enquiries, and partnership ideas. The form is intentionally short and separate from the consultation request.</p><a class="button button-primary" href="#message">Send Message</a><div class="contact-social"><strong>Connect with Aaditya</strong>${socialGroup('social-icons contact-social-icons')}</div></div><div class="form-card" id="message"><span class="mini-label">CONTACT AADITYA</span><h3>Send a general message</h3><p>Share your question or enquiry and include the details needed for a useful reply.</p>${inquiryForm('contact')}</div></div></section>
+  <section class="section"><div class="shell contact-grid"><div><figure class="contact-portrait"><img src="/images/contact-portrait.png" width="1122" height="1402" alt="Portrait of Aaditya Dahal" loading="lazy" decoding="async"></figure><span class="eyebrow">GENERAL ENQUIRIES</span><h2 class="display-title">Let’s start a <em>conversation.</em></h2><p class="section-lead">Use this page for general questions, project enquiries, and partnership ideas. The form is intentionally short and separate from the consultation request.</p><a class="button button-primary" href="#message">Send Message</a><div class="contact-social"><strong>Connect with Aaditya</strong>${socialGroup('social-icons contact-social-icons')}</div></div><div class="form-card" id="message"><span class="mini-label">CONTACT AADITYA</span><h3>Send a general message</h3><p>Share your question or enquiry and include the details needed for a useful reply.</p>${inquiryForm('contact')}</div></div></section>
   <section class="section tint-section"><div class="shell consultation-invite"><div><span class="eyebrow">MARKETING SUPPORT</span><h2 class="display-title">Looking for a <em>Marketing Plan?</em></h2><p>Book a free consultation to discuss your business, current marketing, and possible next steps.</p></div><a class="button button-primary" href="/consultation/">Book a Free Consultation</a></div></section>`
 });
 
